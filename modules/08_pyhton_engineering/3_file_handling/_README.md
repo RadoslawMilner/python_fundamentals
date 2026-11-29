@@ -114,3 +114,124 @@ print(file.mode)         # r
 print(file.encoding)     # utf-8
 print(repr(file))
 ```
+
+7. Kodowanie i pozycja kursora
+
+W trybie tekstowym ("r"):
+- tell() zwraca wartość pozycji, którą można wykorzystać do późniejszego odtworzenia pozycji przez seek().
+- Nie należy traktować tej wartości jako uniwersalnego indeksu znaku ani liczby bajtów.
+- seek(7) jest poprawne jako absolutne ustawienie pozycji, ale przy bardziej złożonych kodowaniach nie oznacza po prostu siódmego znaku.
+
+W trybie binarnym ("rb"):
+- tell() zwraca pozycję w bajtach.
+- seek(7) przesuwa kursor na ósmy bajt, licząc od początku (indeks 7).
+
+Przykład różnicy:
+```python
+with open("sample.txt", "rb") as file:
+    file.seek(7)
+    print(file.tell())  # 7
+```
+
+Istotny model mentalny:
+
+| Tryb | Pozycja kursora |
+| - | - |
+| Text (r) | Pozycja tekstowa, niekoniecznie indeks znaku |
+| Binary (rb) |	Pozycja bajtowa |
+
+8. Iterowanie obiektu pliku.
+
+Cały plik NIE jest odczytywany przed iteracją
+Obiekt pliku jest iteratorem.
+
+Python wykorzystuje iterator protocol:
+- `iter(file)` zwraca iterator pliku.
+- `next(file)` pobiera kolejną linię.
+- Kolejne wywołania `next()` pobierają następne linie.
+- Po zakończeniu pliku iterator zgłasza StopIteration.
+
+To jest mechanizm odczytu sekwencyjnego.
+
+Nie jest potrzebna lista zawierająca wszystkie linie.
+
+Po zakończeniu pętli wszystkie linie zostały odczytane. Kursor znajduje się na EOF.
+
+Ważne rozróżnienie:
+- Lazy iteration nie oznacza braku odczytu.
+- Lazy iteration oznacza, że dane są pobierane stopniowo, zamiast ładować cały plik do pamięci.
+
+Ponowny odczyt w jednym bloku `with` - nalezy uzyć: `seek()`, aby ustawić kursor na poządaną pozycję.
+
+```python
+with open("sample.txt", "r", encoding="utf-8") as file:
+    for line in file:
+        print(line)
+
+    file.seek(0)
+
+    print("--- SECOND ITERATION ---")
+
+    for line in file:
+        print(line)
+```
+
+9. read() vs readlines() vs iteration
+
+- A
+
+```python
+with open("large.txt", "r", encoding="utf-8") as file:
+    data = file.read()
+```
+
+- B
+
+```python
+with open("large.txt", "r", encoding="utf-8") as file:
+    lines = file.readlines()
+```
+
+- C
+
+```python
+with open("large.txt", "r", encoding="utf-8") as file:
+    for line in file:
+        process(line)
+```
+
+  1. Zapotrzebowanie na pamięć
+
+  Zarówno A, jak i B mogą wymagać pamięci proporcjonalnej do rozmiaru całego pliku.
+
+| Wariant | Operacja | Pamięć |
+|-|-|-|
+| A — `read()` | Cały plik jako jeden `str` |	O(n) |
+| B — `readlines()` |	Cały plik jako lista `str` | O(n), dodatkowy narzut listy i obiektów |
+| C — iteracja | Jedna linia naraz | Zwykle O(k), gdzie k to rozmiar przetwarzanej linii |
+
+B może zużywać więcej pamięci niż A, ponieważ oprócz zawartości tekstowej utrzymuje listę i osobne obiekty reprezentujące linie.
+
+Ważne: readlines() również nie odczytuje pliku stopniowo dla użytkownika. Odczytuje linie i gromadzi je w liście przed zwróceniem wyniku.
+
+2. Przetwarzanie stopniowe
+
+Pamiętać, ze (IMPORTANT !!!) obiekt pliku jest iteratorem, a nie generatorem. Oba mechanizmy realizują jednak lazy iteration.
+
+```python
+for line in file:
+    process(line)
+```
+
+Python pobiera kolejną linię dopiero podczas kolejnej iteracji.
+
+3. Czy C zawsze jest najlepszy?
+
+Dobór zależy od charakteru operacji.
+
+Przykłady:
+- `read()` — potrzebujesz całej zawartości jako jednego ciągu znaków.
+- `readlines()` — potrzebujesz listy linii, np. do wielokrotnego indeksowania.
+- Iteracja — potrzebujesz przetwarzać dane sekwencyjnie, bez ładowania całości do pamięci.
+
+Jeżeli `process(line)` przechowuje wszystkie linie w innej liście, to tracisz korzyść pamięciową iteracji.
