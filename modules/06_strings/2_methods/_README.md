@@ -89,3 +89,37 @@ parts = ["Alex", "32", "Warsaw"]
 ```
 
 Ważne: join() jest metodą separatora, a nie listy.
+
+6. Czym jest `repr()`?
+
+`repr()` to wbudowana funkcja Pythona, która zwraca tekstową reprezentację obiektu przeznaczoną przede wszystkim do diagnostyki i debugowania.
+
+Porównaj:
+
+```python
+value = "Python\n"
+
+print(value)
+print(repr(value))
+```
+
+Output:
+```python
+Python
+
+'Python\n'
+```
+
+Różnica:
+- print() wyświetla zawartość stringa.
+- repr() pokazuje jego reprezentację, w tym znaki specjalne, które normalnie nie są widoczne.
+
+Przykłady:
+
+| Wartość	| print() | repr() |
+|-|-|-|
+| "Python" | Python | 'Python' |
+| "Python\n" | Python + nowa linia | 'Python\n' |
+| "\n" |	pusta linia	| '\n' |
+| "" |	nic |	'' |
+| "Python\tRuby" | Python + tabulator + Ruby | 'Python\tRuby' |
