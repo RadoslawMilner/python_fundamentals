@@ -1,18 +1,23 @@
-## Module 05 — Collections: Sets
+## Module 05.3 — Collections: Sets
 
 Teraz przechodzimy do struktury, która będzie szczególnie ważna w algorytmach.
+
 1. Theory
+
 Set to kolekcja unikalnych elementów.
+
 ```python
 numbers = {1, 2, 3, 3, 4}
 ```
 
 Wynik:
+
 ```python
 {1, 2, 3, 4}
 ```
 
 Najważniejsze właściwości:
+
 | Property | Set |
 | - | - |
 | Unique elements	| Yes |
@@ -22,6 +27,7 @@ Najważniejsze właściwości:
 | Duplicates |	No |
 
 Creating sets
+
 ```python
 numbers = {1, 2, 3}
 empty_set = set()
@@ -41,6 +47,7 @@ Adding and removing
 | clear() | Czyści set |
 
 Membership testing
+
 ```python
 numbers = {10, 20, 30}
 
@@ -50,6 +57,7 @@ numbers = {10, 20, 30}
 Średnia złożoność czasowa sprawdzenia przynależności wynosi O(1).
 
 To ogromna różnica względem listy, gdzie membership testing wynosi O(n).
+
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
 │ OPERACJE NA ZBIORACH — SET OPERATIONS                               │
@@ -73,6 +81,7 @@ To ogromna różnica względem listy, gdzie membership testing wynosi O(n).
 Elementy występujące tylko w jednym ze zbiorów.
 
 Przykład:
+
 ```python
 a = {1, 2, 3, 4}
 b = {3, 4, 5, 6}
@@ -81,5 +90,3 @@ a & b
 a - b
 a ^ b
 ```
-
-

@@ -1,6 +1,7 @@
-## Module 06 — Strings: Error Handling & Robust Parsing
+## Module 06.3 — Strings: Error Handling & Robust Parsing
 
 Dotychczas walidowaliśmy dane przed konwersją:
+
 ```python
 if age.isdigit():    age = int(age)
 ```
@@ -11,9 +12,13 @@ To działa dla prostych przypadków. Jednak rzeczywiste dane mogą zawierać war
 - "32.5" — liczba zmiennoprzecinkowa.
 - "abc" — niepoprawna liczba.
 - "" — pusty string.
+
 Właśnie dlatego warto poznać try/except.
+
 1. Try / Except
+
 Python pozwala wykonać operację i przechwycić wyjątek, jeśli się nie powiedzie.
+
 ```python
 try:
     age = int("32")
@@ -26,7 +31,9 @@ Jeżeli konwersja się powiedzie, except zostanie pominięty.
 Jeżeli konwersja rzuci ValueError, wykonany zostanie blok except.
 
 2. Else i Finally
+
 Możemy rozszerzyć konstrukcję:
+
 ```python
 try:
     age = int("32")
@@ -48,13 +55,16 @@ finally:
 finally jest szczególnie przydatne przy zasobach, np. plikach czy połączeniach.
 
 3. Konwersja zamiast wstępnej walidacji
+
 Porównaj:
+
 ```python
 if age.isdigit():
     age = int(age)
 ```
 
 z:
+
 ```python
 try:
     age = int(age)

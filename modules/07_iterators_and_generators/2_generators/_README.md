@@ -1,13 +1,16 @@
-## Module 07 — Następny krok: Generators
+## Module 07.2 — Następny krok: Generators
+
 Teraz przechodzimy do bardzo istotnej koncepcji.
 
 Do tej pory:
 - List przechowuje całą kolekcję.
 - Iterator dostarcza elementy kolejno.
 - next() przesuwa jego stan.
+
 Generator pozwala tworzyć iterator, którego elementy są produkowane na żądanie.
 
 Przykład:
+
 ```python
 def generate_numbers():
     yield 10
@@ -16,6 +19,7 @@ def generate_numbers():
 ```
 
 Wywołanie:
+
 ```python
 numbers = generate_numbers()
 ```
@@ -23,6 +27,7 @@ numbers = generate_numbers()
 Nie wykonuje od razu całej funkcji. Zwraca generator.
 
 Dopiero:
+
 ```python
 next(numbers)  # 10
 next(numbers)  # 20
@@ -33,9 +38,8 @@ powoduje kolejne wykonywanie funkcji.
 
 Kluczowe nowe słowo: yield.
 
-To będzie temat następnej lekcji. Najpierw zrozumiemy różnicę między return a yield, następnie generator functions, generator state i lazy evaluation.
+Eksperymenty:
 
-# pozwolilem sobie potestowac troche i pobawic sie tym
 ```python
 def generate_numbers():
     yield 10
@@ -90,6 +94,7 @@ next(numbers)
 ```
 
 1. type() — Python pozwala sprawdzić rzeczywisty typ obiektu
+
 Dokładnie tak:
 
 ```python
@@ -113,6 +118,7 @@ W Pythonie dodatkowo masz:
 To bardzo przydatny zestaw narzędzi podczas eksplorowania nieznanego kodu.
 
 2. return vs yield
+
 Tu zaczyna się właściwa różnica.
 
 | return | yield |
@@ -131,18 +137,22 @@ def some_function():
 def generator():
     yield 23
 ```
+
 Pierwsza funkcja zwraca int.
 
 Druga zwraca obiekt generator. Dopiero wywołanie next() uruchamia jej wykonanie.
 
 3. Co dokładnie wydarzyło się przy StopIteration?
+
 Prześledźmy Twój przykład:
+
 ```python
 def generate_numbers():
     yield 10
     yield 20
     yield 30
 ```
+
 Stan generatora podczas kolejnych wywołań
 
 Pierwsze next(numbers)
@@ -166,6 +176,7 @@ Dochodzi do ostatniego yield.
 Czwarte next(numbers)
 
 StopIteration
+
 Funkcja zakończyła wykonanie. Nie ma już kolejnej wartości.
 
 Kolejne wywołania next() również zgłoszą StopIteration. Generator jest wyczerpany.
@@ -173,29 +184,35 @@ Kolejne wywołania next() również zgłoszą StopIteration. Generator jest wycz
 To nie jest błąd generatora. StopIteration jest normalnym mechanizmem informującym Pythona, że iterator nie ma już elementów. Pętla for obsługuje to automatycznie
 
 ## Generator Expressions
+
 Poznałeś już generator functions, czyli funkcje wykorzystujące yield. Python oferuje również krótszy sposób tworzenia generatorów: generator expressions.
 
 Znasz już list comprehensions:
+
 ```python
 numbers = [num * 2 for num in range(1, 6)]
 ```
 
 Wynik to lista:
+
 ```python
 [2, 4, 6, 8, 10]
 ```
 
 Teraz zmieniamy nawiasy:
+
 ```python
 numbers = (num * 2 for num in range(1, 6))
 ```
 
 Wynik to generator:
+
 ```python
 <class 'generator'>
 ```
 
 1. Najważniejsza różnica
+
 | List comprehension | Generator expression |
 | - | - |
 | [...]	| (...) |
@@ -204,6 +221,7 @@ Wynik to generator:
 | Można iterować wielokrotnie |	Po wyczerpaniu trzeba utworzyć nowy generator |
 
 2. Generator expression w praktyce
+
 ```python
 squares = (num ** 2 for num in range(1, 6))
 next(squares)  # 1
@@ -220,7 +238,9 @@ Powód jest dość istotny:
 - Set comprehension tworzy kolekcję.
 - Dictionary comprehension tworzy kolekcję.
 - Generator expression tworzy iterator, który produkuje wartości na żądanie.
+
 Przykładowo:
+
 ```python
 [num * 2 for num in numbers]   # list
 {num * 2 for num in numbers}   # set
@@ -232,11 +252,13 @@ Nawiasy okrągłe nie oznaczają tutaj tuple. Kontekst składniowy decyduje o ty
 I tak, trzeba się tego nauczyć. Nie jest to najbardziej intuicyjna część składni Pythona.
 
 4. Po co istnieje iter(), skoro mamy generatory?
+
 To bardzo dobre pytanie. Kluczowe jest zrozumienie, że iterable i iterator to dwie różne role.
 
 iter() nie służy wyłącznie do tworzenia generatorów.
 
 Przykład:
+
 ```python
 numbers = [10, 20, 30]
 iterator = iter(numbers)
@@ -249,6 +271,7 @@ Lista jest iterable, ale nie jest iteratorem.
 iter() pobiera z niej iterator, który śledzi aktualną pozycję.
 
 Porównaj:
+
 | Obiekt | Iterable | Iterator |
 | - | - | - |
 | list | Tak	| Nie |
@@ -259,16 +282,20 @@ Porównaj:
 | iter(list) | Tak | Tak |
 
 Generator jest już iteratorem, więc nie potrzebuje dodatkowego iter(), aby używać next().
+
 Dlaczego for działa bez iter()?
+
 Ponieważ Python wykonuje tę konwersję automatycznie.
 
 W uproszczeniu:
+
 ```python
 for num in numbers:
     print(num)
 ```
 
 działa podobnie do:
+
 ```python
 iterator = iter(numbers)
 while True:
@@ -283,6 +310,7 @@ while True:
 To właśnie protokół iteratora, który już poznałeś.
 
 5. Generator expression vs generator function
+
 | Generator expression | Generator function |
 | - | - |
 | Krótka składnia | Pełna definicja funkcji |
@@ -294,11 +322,13 @@ To właśnie protokół iteratora, który już poznałeś.
 Przykład tego samego zadania:
 
 Generator expression:
+
 ```python
 squares = (num ** 2 for num in numbers if num % 2 == 0)
 ```
 
 Generator function:
+
 ```python
 def generate_squares(numbers):
     for num in numbers:

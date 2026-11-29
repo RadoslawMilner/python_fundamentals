@@ -1,5 +1,7 @@
-## Module 05 — Dictionaries
+## Module 05.4 — Dictionaries
+
 Dictionary (dict) przechowuje dane w postaci par key → value.
+
 ```python
 user = {
     "name": "Alex",
@@ -16,6 +18,7 @@ Właściwości:
 - Zachowuje kolejność wstawiania elementów (Python 3.7+).
 
 1. Odczyt i modyfikacja
+
 ```python
 user["name"]              # "Alex"
 user["age"] = 31          # aktualizacja
@@ -25,12 +28,14 @@ user["city"] = "Warsaw"   # dodanie
 Uwaga: odczyt nieistniejącego klucza przez user["email"] powoduje KeyError.
 
 Bezpieczniejsza alternatywa:
+
 ```python
 user.get("email")           # None
 user.get("email", "N/A")    # "N/A"
 ```
 
 2. Usuwanie
+
 | Operacja | Działanie |
 | pop(key) | Usuwa klucz i zwraca jego wartość |
 | popitem() |	Usuwa i zwraca ostatnią parę |
@@ -38,6 +43,7 @@ user.get("email", "N/A")    # "N/A"
 | clear() |	Usuwa wszystkie elementy |
 
 3. Iterowanie
+
 ```python
 for key in user:
     print(key)
@@ -52,6 +58,7 @@ for key, value in user.items():
 Zapamiętaj: .items() zwraca pary (key, value).
 
 4. Membership
+
 ```python
 "name" in user
 ```

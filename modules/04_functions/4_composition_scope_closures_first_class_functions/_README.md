@@ -15,6 +15,7 @@ To wyjaśnia jednocześnie:
 To nie są cztery niezależne problemy. To konsekwencje jednego modelu działania języka
 
 ## Następny krok — Functions: Composition & Scope
+
 Teraz przejdziemy do bardziej praktycznego projektowania funkcji.
 
 Poznamy:
@@ -24,11 +25,14 @@ Poznamy:
 4. Funkcje jako obiekty (first-class functions).
 5. Docstrings i type hints.
 
-## Module 04 — Functions: Scope, Closures & First-Class Functions
+## Module 04.1 — Functions: Scope, Closures & First-Class Functions
+
 To ostatnia część modułu Functions. Poznamy mechanizmy, które później spotkasz w bibliotekach, frameworkach, dekoratorach i architekturze aplikacji.
 
 1. Nested Functions
+
 Python pozwala definiować funkcje wewnątrz innych funkcji.
+
 ```python
 def outer():
     def inner():
@@ -44,6 +48,7 @@ inner() jest dostępna lokalnie wewnątrz outer().
 Przydaje się to, gdy jakaś operacja ma sens wyłącznie jako część większej operacji.
 
 2. Scope — LEGB Rule
+
 Python szuka nazw według następującej kolejności:
 
 | Scope | Znaczenie |
@@ -54,6 +59,7 @@ Python szuka nazw według następującej kolejności:
 | B — Built-in |	Wbudowane nazwy Pythona |
 
 Przykład:
+
 ```python
 x = "global"
 
@@ -74,7 +80,9 @@ Wynik: local.
 Python znajduje pierwsze pasujące powiązanie nazwy, idąc od Local do Built-in.
 
 3. nonlocal
+
 Pozwala funkcji wewnętrznej zmodyfikować zmienną z zakresu funkcji zewnętrznej.
+
 ```python
 def outer():
     counter = 0
@@ -92,7 +100,9 @@ Wynik outer() to 1.
 Bez nonlocal przypisanie counter += 1 traktowałoby counter jako lokalną nazwę funkcji inner().
 
 4. Closures
+
 Closure powstaje, gdy funkcja wewnętrzna zachowuje dostęp do zmiennych z funkcji zewnętrznej, nawet po zakończeniu wykonania funkcji zewnętrznej.
+
 ```python
 def create_multiplier(factor):
     def multiply(number):
@@ -115,6 +125,7 @@ multiply zachowuje dostęp do factor z otaczającego scope.
 Nie potrzebujemy globalnych zmiennych ani klas, żeby przechowywać taki stan.
 
 5. First-Class Functions
+
 W Pythonie funkcje są obiektami pierwszej klasy (first-class objects).
 
 Oznacza to, że możesz:
@@ -122,7 +133,9 @@ Oznacza to, że możesz:
 - przekazać funkcję jako argument;
 - zwrócić funkcję z innej funkcji;
 - przechowywać funkcje w kolekcjach.
+
 Przykład:
+
 ```python
 def greet():
     return "Hello"
@@ -135,4 +148,5 @@ Teraz say_hello() wywołuje tę samą funkcję.
 Ważne rozróżnienie:
 - greet — referencja do funkcji.
 - greet() — wykonanie funkcji.
+
 To podstawa callbacków, dekoratorów i wielu mechanizmów frameworków.

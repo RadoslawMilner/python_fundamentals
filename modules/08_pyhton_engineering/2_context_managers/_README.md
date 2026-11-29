@@ -3,6 +3,7 @@
 Przechodzimy do kolejnego zagadnienia: zarządzania wieloma zasobami.
 
 Do tej pory zarządzaliśmy jednym zasobem:
+
 ```python
 with Connection() as connection:
     connection.fetch_data()
@@ -11,12 +12,15 @@ with Connection() as connection:
 W rzeczywistych systemach często potrzebujemy kilku zasobów jednocześnie.
 
 Przykładowo Financial Data Platform może korzystać z:
+
 - połączenia z PostgreSQL;
 - pliku z danymi wejściowymi;
 - połączenia HTTP z API.
+
 Każdy z tych zasobów ma własny lifecycle.
 
 1. Problem — nested context managers
+
 Rozważmy dwie klasy:
 
 ```python
@@ -47,6 +51,7 @@ with Database() as db:
 ```
 
 Output:
+
 ```
 Opening database
 Connecting to API
@@ -56,27 +61,27 @@ Closing database
 ```
 
 Ważna zasada: LIFO
+
 Zasoby są zwalniane w odwrotnej kolejności do kolejności ich pozyskiwania.
 
 LIFO = Last In, First Out.
+
 Lifecycle
-  1. Acquire Database
-    Pierwszy otwarty zasób
 
-  2. Acquire API
-    Drugi otwarty zasób
+  1. Acquire Database -> Pierwszy otwarty zasób
 
-  3. Release API
-    Pierwszy zamknięty zasób
+  2. Acquire API -> Drugi otwarty zasób
 
-  4. Release Database
-    Ostatni zamknięty zasób
+  3. Release API -> Pierwszy zamknięty zasób
+
+  4. Release Database -> Ostatni zamknięty zasób
 
 Dlaczego?
 
 Ponieważ drugi zasób może zależeć od pierwszego. Zamknięcie zasobów w odwrotnej kolejności pozwala zachować poprawny lifecycle.
 
 2. `contextlib.ExitStack`
+
 Python oferuje narzędzie, które upraszcza zarządzanie wieloma context managerami:
 
 ```python
@@ -84,6 +89,7 @@ from contextlib import ExitStack
 ```
 
 Przykład:
+
 ```python
 with ExitStack() as stack:
     db = stack.enter_context(Database())
@@ -101,9 +107,11 @@ Jego główne zastosowania:
 - zasoby są dodawane warunkowo;
 - zarządzamy wieloma zasobami w jednym miejscu;
 - potrzebujemy kontrolować kolejność ich zwalniania.
+
 Nie musimy jeszcze znać wszystkich metod `ExitStack`. Na razie skupiamy się na lifecycle.
 
 3. Dlaczego LIFO?
+
 To klasyczny mechanizm stosu:
 - push — dodawanie zasobu;
 - pop — zdejmowanie zasobu;
@@ -111,6 +119,7 @@ To klasyczny mechanizm stosu:
 Jest jeszcze jedna ważna konsekwencja.
 
 Załóżmy zależność:
+
 ```
 Database
   └── Transaction
@@ -122,6 +131,7 @@ Nie możemy bezpiecznie zamknąć Database, kiedy Transaction i Cursor nadal kor
 LIFO naturalnie wspiera taki model zależności.
 
 4. Exceptions i ExitStack
+
 Dobrze zauważyłeś, że callbacki mogą wykonywać operacje związane z obsługą wyjątków.
 
 ExitStack nie jest jednak wyłącznie mechanizmem sprzątania.
@@ -131,10 +141,13 @@ Kolejne metody `__exit__()` mogą:
 - tłumić wyjątki;
 - propagować wyjątki;
 - wpływać na informacje przekazywane kolejnym metodom `__exit__()`.
+
 To zachowuje semantykę zagnieżdżonych instrukcji `with`.
 
 5. Czy można używać ExitStack dla jednego zasobu?
+
 Tak.
+
 ```python
 with ExitStack() as stack:
     db = stack.enter_context(Database())
@@ -142,7 +155,9 @@ with ExitStack() as stack:
 ```
 
 Technicznie jest to poprawne.
+
 Jednak dla jednego znanego zasobu zwykle preferujemy:
+
 ```python
 with Database() as db:
     db.fetch_data()
@@ -165,9 +180,11 @@ Chodzi o odpowiedni poziom abstrakcji.
 Zasada projektowa: nie używamy bardziej rozbudowanego narzędzia, jeżeli prostsza konstrukcja rozwiązuje problem równie dobrze.
 
 6. Dwa poziomy zarządzania
+
 Mamy:
 - `ExitStack.__exit__()` — zarządza całym stosem zasobów.
 - `DataSource.__exit__()` — zarządza pojedynczym zasobem.
+
 To nie są te same metody.
 
 ```python
@@ -178,6 +195,7 @@ with ExitStack() as stack:
 ```
 
 Załóżmy, że `bank.__enter__()` zgłasza wyjątek.
+
   Execution flow
   1. `Database.enter()` -> Success -> `Database.__exit__()` zostaje zarejestrowane w ExitStack.
   2. `APIConnection.enter()` -> Success -> `APIConnection.__exit__()` zostaje zarejestrowane w ExitStack.
@@ -187,6 +205,7 @@ Załóżmy, że `bank.__enter__()` zgłasza wyjątek.
   6. `Database.exit()` -> Zwalnia zasób.
 
  Kluczowe rozróżnienie
+ 
 | Metoda | Czy zostanie wykonana? |
 | - | - |
 | `ExitStack.__exit__()` |	Tak |

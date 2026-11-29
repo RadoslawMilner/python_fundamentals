@@ -11,6 +11,7 @@ Poznamy:
   - or
   - not
   - truthy / falsy values
+  
 Szczególnie ostatni punkt jest ważny w Pythonie.
 
 Przykładowo:

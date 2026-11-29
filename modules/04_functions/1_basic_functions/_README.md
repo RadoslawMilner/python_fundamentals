@@ -1,4 +1,4 @@
-## Module 04 — Functions
+## Module 04.1 — Functions
 
 To jeden z najważniejszych modułów. Zaczniemy budować kod w postaci niezależnych jednostek odpowiedzialności.
 
@@ -12,7 +12,9 @@ Cele:
 - rozbijanie problemów na mniejsze funkcje.
 
 1. Theory — Function Basics
+
 Defining a function
+
 ```python
 def greet():
     print("Hello!")
@@ -21,11 +23,13 @@ def greet():
 def definiuje funkcję. Samo zdefiniowanie nie powoduje jej wykonania.
 
 Wywołanie:
+
 ```python
 greet()
 ```
 
 Parameters vs arguments
+
 ```python
 def greet(name):
     print(f"Hello, {name}!")
@@ -37,6 +41,7 @@ greet("Alex")
 - "Alex" — argument przekazany podczas wywołania.
 
 Multiple parameters
+
 ```python
 def calculate_total(price, quantity):
     total = price * quantity
@@ -52,6 +57,7 @@ To bardzo ważne rozróżnienie.
 print() wyświetla wartość.
 
 return przekazuje wynik z funkcji do miejsca, w którym została wywołana.
+
 ```python
 def calculate_total(price, quantity):
     return price * quantity

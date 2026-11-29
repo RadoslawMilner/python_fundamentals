@@ -3,7 +3,9 @@
 Zaczynamy od mechanizmu obsługi plików w Pythonie. Najpierw poznamy cykl życia pliku, później operacje odczytu i zapisu.
 
 1. open() — otwieranie pliku
+
 Podstawowa funkcja:
+
 ```python
 open(file, mode="r", encoding=None)
 ```
@@ -11,6 +13,7 @@ open(file, mode="r", encoding=None)
 Zwraca obiekt pliku (file object), który udostępnia metody do odczytu, zapisu i zarządzania otwartym zasobem.
 
 Przykład:
+
 ```python
 file = open("sample.txt", "w", encoding="utf-8")
 
@@ -25,7 +28,9 @@ Co tu się dzieje:
   3. `close()` zamyka plik i finalizuje zapis.
 
 2. with open() — zarządzanie cyklem życia
+
 Tutaj wykorzystujemy mechanizm, który właśnie ukończyliśmy:
+
 ```python
 with open("sample.txt", "w", encoding="utf-8") as file:
     file.write("Hello Python")
@@ -38,6 +43,7 @@ Mechanicznie:
 - `__enter__()` udostępnia go jako `file`.
 - Wykonuje się blok `with`.
 - `__exit__()` zamyka plik.
+
 Nawet gdy wewnątrz bloku wystąpi wyjątek, zamknięcie pliku nadal nastąpi.
 
 3. `file.closed` zwraca `Boolean`. W bloku `with` -> `False`. Poniewaz blok `with` nie został jeszcze zakończony.
@@ -84,6 +90,7 @@ Kluczowy model mentalny - Rozdzielamy trzy rzeczy:
 To dokładnie ten sam model zarządzania zasobami, który poznaliśmy przy `ManagedConnection` i `ExitStack`.
 
 5. Poznajmy teraz tryby otwierania plików.
+
 | Mode | Znaczenie |
 | -----| ----------|
 | `r`  | Odczyt. Plik musi istnieć. |

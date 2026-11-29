@@ -15,6 +15,7 @@ Pierwsze zagadnienia:
   - konwersje typów.
 
 Przykładowe zadanie:
+
 ```python
 price = 125.50
 quantity = 4
@@ -27,6 +28,7 @@ print(final_price)
 ```
 
 solucja:
+
 ```python
 final_price = price * (1 - discount) * quantity
 

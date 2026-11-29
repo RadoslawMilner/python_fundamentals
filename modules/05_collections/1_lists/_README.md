@@ -1,4 +1,5 @@
 ## Module 05 — Collections
+
 Teraz zaczyna się bardzo ważna część. Poznamy cztery podstawowe struktury danych Pythona:
 
   1. List — list
@@ -26,9 +27,13 @@ Teraz zaczyna się bardzo ważna część. Poznamy cztery podstawowe struktury d
     Przykład: {"name": "Alex", "age": 30}
 
 ## Module 05 — Collections: Lists
+
 1. List — teoria
+
 Listy już znasz, ale teraz spojrzymy na nie bardziej systematycznie.
+
 Creating and accessing
+
 ```python
 numbers = [10, 20, 30, 40, 50]
 numbers[0]    # 10
@@ -42,7 +47,9 @@ Ważne:
 - Slicing nie uwzględnia górnej granicy.
 
 Modifying
+
 Najważniejsze operacje:
+
 | Operation |	Purpose |
 | - | - |
 | append(x) |	Dodaje jeden element na końcu |
@@ -54,10 +61,13 @@ Najważniejsze operacje:
 | copy() | Tworzy shallow copy |
 
 Szczególnie zwróć uwagę na różnicę:
+
 ```python
 numbers.append([60, 70])
 ```
+
 vs
+
 ```python
 numbers.extend([60, 70])
 ```
@@ -65,6 +75,7 @@ numbers.extend([60, 70])
 Pierwsza operacja dodaje jeden element będący listą. Druga dodaje dwa osobne elementy.
 
 Mini-lesson — List Methods
+
 Jeszcze jedna ważna rzecz przed kolejnym zestawem.
 
 Metody takie jak:
@@ -74,11 +85,13 @@ Metody takie jak:
 - remove()
 - sort()
 - reverse()
+
 modyfikują istniejącą listę i zazwyczaj zwracają None.
 
 Natomiast:
 - sorted()
 - reversed()
+
 zwracają nowe iteratory lub kolekcje zależnie od operacji.
 
 To ważne rozróżnienie, szczególnie gdy zaczniesz łączyć metody.
