@@ -2,7 +2,7 @@
 
 Dotychczas poznaliśmy podstawowe operacje na stringach. Teraz rozszerzymy je o metody wykorzystywane przy czyszczeniu, walidacji i parsowaniu danych.
 
-1. Whitespace — strip(), lstrip(), rstrip()
+1. Whitespace — `strip()`, `lstrip()`, `rstrip()`
 
 Whitespace to m.in. spacje, tabulatory i znaki nowej linii.
 
@@ -20,9 +20,37 @@ text = "###Python###"
 text.strip("#")  # "Python"
 ```
 
-Uwaga: strip("#") usuwa wskazane znaki z obu końców, a nie konkretny podciąg znaków.
+Uwaga: `strip("#")` usuwa wskazane znaki z obu końców, a nie konkretny podciąg znaków.
 
-2. Prefix & Suffix — startswith(), endswith()
+przykład:
+
+```python
+value = "www.example.com"
+
+print(value.strip("w.com")) # example
+print(value.lstrip("w")) # .example.com
+print(value.rstrip(".com")) # www.example
+```
+
+Mechanizm
+
+Kluczowa subtelność: argument chars nie jest traktowany jako fragment tekstu. Jest zbiorem znaków, które Python usuwa kolejno z odpowiedniej strony, dopóki napotyka znaki należące do tego zbioru.
+
+1. `strip("w.com")` — usuwa z obu stron znaki w, ., c, o, m. Rezultat: example.
+2. `lstrip("w")` — usuwa początkowe znaki w. Rezultat: .example.com.
+3. `rstrip(".com")` — usuwa końcowe znaki należące do zbioru ., c, o, m. Rezultat: www.example.
+
+Ważne rozróżnienie: `removeprefix()`, `removesuffix()`
+
+```python
+"www.example.com".strip("w.com")  # "example"
+"www.example.com".removeprefix("www").removesuffix(".com")  # "example"
+```
+
+Oba przykłady dają ten sam wynik, ale działają na zupełnie innych zasadach. `removeprefix()` i `removesuffix()` usuwają konkretne fragmenty tekstu.
+
+
+2. `startswith()`, `endswith()`
 
 Przydatne przy walidacji i klasyfikacji tekstu.
 
@@ -34,7 +62,7 @@ filename.endswith(".csv")     # True
 
 Obie metody zwracają boolean.
 
-3. Searching — find() i index()
+3. Searching — `find()` i `index()`
 
 Obie metody szukają podciągu.
 
@@ -53,7 +81,7 @@ Różnica:
 
 Do bezpiecznego wyszukiwania często wygodniejszy jest find().
 
-4. Replacing — replace()
+4. Replacing — `replace()`
 
 ```python
 text = "I like Ruby"
@@ -111,15 +139,42 @@ Python
 ```
 
 Różnica:
-- print() wyświetla zawartość stringa.
-- repr() pokazuje jego reprezentację, w tym znaki specjalne, które normalnie nie są widoczne.
+- `print()` wyświetla zawartość stringa.
+- `repr()` pokazuje jego reprezentację, w tym znaki specjalne, które normalnie nie są widoczne.
 
 Przykłady:
 
-| Wartość	| print() | repr() |
+| Wartość	| `print()` | `repr()` |
 |-|-|-|
-| "Python" | Python | 'Python' |
-| "Python\n" | Python + nowa linia | 'Python\n' |
-| "\n" |	pusta linia	| '\n' |
-| "" |	nic |	'' |
-| "Python\tRuby" | Python + tabulator + Ruby | 'Python\tRuby' |
+| `"Python"` | `Python` | `'Python'` |
+| `"Python\n"` | Python + nowa linia | `'Python\n'` |
+| `"\n"` |	pusta linia	| `'\n'` |
+| `""` |	nic |	'' |
+| `"Python\tRuby"` | Python + tabulator + Ruby | `'Python\tRuby'` |
+
+7. `splitlines()`
+
+Input:
+
+```python
+'  Python'
+```
+
+```python
+print(line.splitlines()) # ['  Python']
+```
+
+`splitlines()` rozpoznaje znaki końca linii i usuwa je z wynikowych elementów. 
+
+Pamiętaj, ze NIE usuwa początkowych i koncowych spacji!
+
+8. `isspace()`
+
+`str.isspace()` sprawdza, czy wszystkie znaki w stringu są whitespace.
+
+```python
+print("\n".isspace())  # True
+print(" ".isspace())   # True
+print("\t".isspace())  # True
+print("".isspace())    # False
+```
