@@ -168,3 +168,220 @@ print(line.splitlines())
 # jaka jest różnica między strip() i rstrip()?
 # strip usuwa z przodu i na koncu stringa whitespace.
 # rstrip usuwa na koncu stringa whitespace.
+
+# Exercise 129 — strip(chars)
+value = "www.example.com"
+
+print(value.strip("w.com"))
+print(value.lstrip("w"))
+print(value.rstrip(".com"))
+
+# predicted output:
+# example
+# .example.com
+# www.example 
+
+# Exercise 130 — write()
+with open("sample.txt", "w", encoding="utf-8") as file:
+    result = file.write("Python")
+
+    print(result)
+    print(file.tell())
+
+with open("sample.txt", "r", encoding="utf-8") as file:
+    print(repr(file.read()))
+
+# predicted:
+# 1. Co zwróci write()?
+# file.write() zwraca liczbę zapisanych znaków, a nie bajtów, w trybie tekstowym.
+# 6
+
+# 2. Co zwróci file.tell() bezpośrednio po zapisie?
+# write() przesuwa pozycję strumienia za zapisane dane. Nie pozostawia kursora na początku pliku.
+
+# Po zapisaniu "Python":
+print(file.tell())  # 6
+
+# 3. Co zostanie odczytane z pliku?
+# Python
+
+# - write() — zapisuje dane i przesuwa pozycję strumienia.
+# - tell() — zwraca aktualną pozycję.
+# - seek() — zmienia pozycję strumienia.
+# W trybie tekstowym tell() zwraca pozycję strumienia, która nie zawsze jest zwykłym indeksem znakowym ani offsetem bajtowym.
+
+# Exercise 131 — writelines()
+lines = ["Python", "Ruby", "Java"]
+
+with open("sample.txt", "w", encoding="utf-8") as file:
+    result = file.writelines(lines)
+
+    print(result)
+    print(file.tell())
+
+with open("sample.txt", "r", encoding="utf-8") as file:
+    print(repr(file.read()))
+
+# 1. Co zwróci writelines()?
+# writelines() nie zwraca liczby zapisanych znaków ani bajtów. - None
+
+# 2. Jaka będzie pozycja strumienia po zapisie?
+# 14
+# writelines() nie dodaje automatycznie separatorów linii. Zapisuje kolejne elementy iterable dokładnie w takiej postaci, w jakiej zostały przekazane.
+
+# 3. Jak będzie wyglądała zawartość pliku?
+# PythonRubyJava
+
+# Exercise 132 — write() vs writelines() + newline handling
+lines = ['Python', 'Ruby', 'Java']
+
+with open('sample.txt', 'w',  encoding='utf-8') as file:
+    file.write('\n'.join(lines))
+
+with open('sample.txt', 'r', encoding='utf-8') as file:
+    print(repr(file.read()))
+    len(repr(file.read()))
+
+# predicted:
+# 1. Jaka będzie zawartość pliku?
+# Python\nRuby\nJava
+
+# 2. Czy ostatni element (Java) będzie zakończony znakiem \n?
+# nie
+
+# 3. Ile wyniesie len() zapisanego tekstu?
+# 16
+
+# Exercise 133 — read(size) and cursor position
+# Załóżmy, że sample.txt zawiera:
+# Python
+# Ruby
+# Java
+
+with open('sample.txt', 'r', encoding='utf-8') as file:
+    first = file.read(6)
+    second = file.read(4)
+    third = file.read()
+
+    print(repr(first))
+    print(repr(second))
+    print(repr(third))
+
+    print(len(first) + len(second) + len(third))
+    print(file.tell())
+
+# predicted:
+# 1. Co znajdzie się w first, second i third?
+# Operacja | Wynik     |	Znaki
+# read(6)	 | 'Python'  |	6
+# read(4)	 | '\nRub'   |	4
+# read()	 | 'y\nJava' |	6
+
+# 2. Dlaczego drugi read() nie zaczyna od początku pliku?
+# read(6) konsumuje pierwszych sześć znaków. Kolejne read() rozpoczyna od aktualnej pozycji strumienia
+
+# 3. Jaka będzie suma długości trzech stringów?
+# 16 = 6 + 4 + 6
+
+# 4. Co zwróci file.tell()?
+# 16
+
+# Exercise 134 — readline() vs readlines()
+# same file
+
+with open('sample.txt', 'r', encoding='utf-8') as file:
+    first = file.readline()
+    remaining = file.readlines()
+
+    print(repr(first))
+    print(repr(remaining))
+    print(len(first))
+    print(len(remaining))
+    print(file.tell())
+
+# predicted:
+# 1. Co znajdzie się w first?
+# Python\n
+
+# 2. Co znajdzie się w remaining?
+# ['Ruby\n', 'Java']
+
+# 3. Ile znaków ma first?
+# 7
+
+# 4. Co zwróci len(remaining) — liczbę znaków czy liczbę elementów?
+# 2 - liczbę elementów
+
+# 5. Jaka będzie pozycja kursora po wykonaniu wszystkich operacji?
+# 16. readlines() odczytuje wszystkie pozostałe linie aż do EOF. W konsekwencji przesuwa kursor na koniec pliku
+
+# Exercise 135 — seek() with partial reads
+# same file
+
+with open('sample.txt', 'r', encoding='utf-8') as file:
+    first = file.read(6)
+    position_1 = file.tell()
+
+    file.seek(0)
+    second = file.readline()
+    position_2 = file.tell()
+
+    third = file.read(4)
+    position_3 = file.tell()
+
+    print(repr(first))
+    print(position_1)
+
+    print(repr(second))
+    print(position_2)
+
+    print(repr(third))
+    print(position_3)
+
+# predict:
+# 1. Jakie wartości znajdą się w first, second i third?
+# first: Python
+# second: Python\n
+# third: Ruby
+
+# 2. Jakie będą wartości position_1, position_2 i position_3?
+# position_1: 6
+# position_2: 7
+# position_3: 11
+
+# 3. Dlaczego position_2 nie wynosi 6, skoro second zawiera tylko sześć liter?
+# poniewaz ponad 6 liter zawiera równiez koniec lini - \n, ktory jest 7-mym znakiem.
+
+# Exercise 136 — File iteration vs readlines()
+# same file
+
+with open('sample.txt', 'r', encoding='utf-8') as file:
+    for line in file:
+        print(repr(line))
+
+    print(file.tell())
+
+    file.seek(0)
+
+    print(repr(next(file)))
+    print(repr(next(file)))
+
+    print(file.tell())
+
+# predict:
+# 1. Jakie będą trzy linie wydrukowane przez pierwszą pętlę?
+# Python\n
+# Ruby\n
+# Java
+
+# 2. Jaka będzie pozycja kursora po zakończeniu pętli?
+# 16
+
+# 3. Co zwrócą dwa wywołania next(file) po seek(0)?
+# seek(0)
+# Ustawia pozycję strumienia na początku pliku. Nie oznacza to kontynuowania poprzedniego odczytu.
+next(file)  # 'Python\n'
+next(file)  # 'Ruby\n'
+
+# 4. Jaka będzie pozycja kursora po drugim next()?
+file.tell()  # 12

@@ -176,6 +176,8 @@ with open("sample.txt", "r", encoding="utf-8") as file:
         print(line)
 ```
 
+Ważna zasada: `seek(0)` ustawia strumień na początku. `next(file)` pobiera następną linię względem aktualnej pozycji, a nie względem poprzedniego stanu iteratora.
+
 9. read() vs readlines() vs iteration
 
 - A
@@ -204,34 +206,184 @@ with open("large.txt", "r", encoding="utf-8") as file:
 
   Zarówno A, jak i B mogą wymagać pamięci proporcjonalnej do rozmiaru całego pliku.
 
-| Wariant | Operacja | Pamięć |
-|-|-|-|
-| A — `read()` | Cały plik jako jeden `str` |	O(n) |
-| B — `readlines()` |	Cały plik jako lista `str` | O(n), dodatkowy narzut listy i obiektów |
-| C — iteracja | Jedna linia naraz | Zwykle O(k), gdzie k to rozmiar przetwarzanej linii |
+  | Wariant | Operacja | Pamięć |
+  |-|-|-|
+  | A — `read()` | Cały plik jako jeden `str` |	O(n) |
+  | B — `readlines()` |	Cały plik jako lista `str` | O(n), dodatkowy narzut listy i obiektów |
+  | C — iteracja | Jedna linia naraz | Zwykle O(k), gdzie k to rozmiar przetwarzanej linii |
 
-B może zużywać więcej pamięci niż A, ponieważ oprócz zawartości tekstowej utrzymuje listę i osobne obiekty reprezentujące linie.
+  B może zużywać więcej pamięci niż A, ponieważ oprócz zawartości tekstowej utrzymuje listę i osobne obiekty reprezentujące linie.
 
-Ważne: readlines() również nie odczytuje pliku stopniowo dla użytkownika. Odczytuje linie i gromadzi je w liście przed zwróceniem wyniku.
+  Ważne: readlines() również nie odczytuje pliku stopniowo dla użytkownika. Odczytuje linie i gromadzi je w liście przed zwróceniem wyniku.
 
-2. Przetwarzanie stopniowe
+  2. Przetwarzanie stopniowe
 
-Pamiętać, ze (IMPORTANT !!!) obiekt pliku jest iteratorem, a nie generatorem. Oba mechanizmy realizują jednak lazy iteration.
+  Pamiętać, ze (IMPORTANT !!!) obiekt pliku jest iteratorem, a nie generatorem. Oba mechanizmy realizują jednak lazy iteration.
+
+  ```python
+  for line in file:
+      process(line)
+  ```
+
+  Python pobiera kolejną linię dopiero podczas kolejnej iteracji.
+
+  3. Czy C zawsze jest najlepszy?
+
+  Dobór zależy od charakteru operacji.
+
+  Przykłady:
+  - `read()` — potrzebujesz całej zawartości jako jednego ciągu znaków.
+  - `readlines()` — potrzebujesz listy linii, np. do wielokrotnego indeksowania.
+  - Iteracja — potrzebujesz przetwarzać dane sekwencyjnie, bez ładowania całości do pamięci.
+
+  Jeżeli `process(line)` przechowuje wszystkie linie w innej liście, to tracisz korzyść pamięciową iteracji.
+
+10. Pozycja/zachowanie strumienia - `write()` przesuwa kursor
+
+Wynika to z semantyki operacji zapisu na strumieniu plikowym: zapis odbywa się w jego aktualnej pozycji, a po zapisaniu danych pozycja zostaje przesunięta za zapisany fragment.
+
+To nie jest dodatkowa operacja wykonywana przez `write`(). To naturalna część zachowania strumienia.
+
+Przykład:
 
 ```python
-for line in file:
-    process(line)
+with open("sample.txt", "w", encoding="utf-8") as file:
+    print(file.tell())  # 0
+
+    file.write("Python")
+    print(file.tell())  # 6
+
+    file.write(" Ruby")
+    print(file.tell())  # 11
 ```
 
-Python pobiera kolejną linię dopiero podczas kolejnej iteracji.
+Pozycja zmienia się wraz z kolejnymi zapisami. Potwierdzenie wynika z połączenia dwóch elementów API:
 
-3. Czy C zawsze jest najlepszy?
+`write()` zapisuje tekst do strumienia.
 
-Dobór zależy od charakteru operacji.
+`tell()` zwraca aktualną pozycję strumienia.
 
-Przykłady:
-- `read()` — potrzebujesz całej zawartości jako jednego ciągu znaków.
-- `readlines()` — potrzebujesz listy linii, np. do wielokrotnego indeksowania.
-- Iteracja — potrzebujesz przetwarzać dane sekwencyjnie, bez ładowania całości do pamięci.
+Przesunięcie pozycji jest standardowym zachowaniem operacji zapisu w strumieniu.
 
-Jeżeli `process(line)` przechowuje wszystkie linie w innej liście, to tracisz korzyść pamięciową iteracji.
+Można to zweryfikować eksperymentalnie:
+
+```python
+with open("sample.txt", "w", encoding="utf-8") as file:
+    print(file.tell())       # 0
+    file.write("Python")
+    print(file.tell())       # 6
+```
+
+W trybie `w` plik zostaje najpierw wyczyszczony, ale to nie oznacza, że pozycja strumienia pozostaje na 0 po zapisie.
+
+11. `write()` vs `writelines()`
+
+| Metoda | Zwraca | Dodaje `\n` |
+|-|-|-|
+| `write()` | liczbę zapisanych znaków | Nie |
+| `writelines()` | `None` | Nie |
+
+12. Kursor Pointer przesuwanie shifting
+
+Przykład 1:
+
+```python
+with open('sample.txt', 'r', encoding='utf-8') as file:
+    print(repr(file.read())) # 'Python\nRuby\nJava'
+    len(repr(file.read())) # 2
+```
+
+Dlaczego wynik wynosi `2`?
+
+Kolejność wykonania:
+1. Pierwsze `file.read()` odczytuje całą zawartość pliku.
+2. Kursor znajduje się na końcu pliku (EOF).
+3. Drugie `file.read()` zwraca pusty string `''`.
+4. `repr('')` zwraca `"''"`.
+5. `len("''")` wynosi `2`.
+
+To nie jest długość zawartości pliku. To długość reprezentacji pustego stringa.
+
+Przykład 2:
+
+```python
+with open('sample.txt', 'r', encoding='utf-8') as file:
+    print(repr(file.read())) # 'Python\nRuby\nJava'
+    len(file.read()) # 0
+```
+
+Dlaczego wynik wynosi `0`?
+
+Drugi read() ponownie odczytuje pusty strumień.
+
+```python
+len('')  # 0
+```
+
+Dlaczego `len(file)` nie jest właściwym rozwiązaniem?
+
+Obiekt pliku nie udostępnia długości zawartości przez `len()`.
+
+```python
+len(file)  # TypeError
+```
+
+Plik jest strumieniem danych, a nie kolekcją przechowującą wszystkie elementy z dostępnym rozmiarem.
+
+Ważne: `readline()`, `readlines()` i `read()` wszystkie konsumują dane ze strumienia i przesuwają jego pozycję. Różnią się przede wszystkim formatem zwracanych danych i zakresem odczytu.
+
+13. Prawidłowe obliczanie liczby znaków
+
+Metoda 1 — najprostsza:
+
+```python
+with open('sample.txt', 'r', encoding='utf-8') as file:
+    len(file.read()) # 16
+```
+
+Zawartość zostaje odczytana raz, zapisana w zmiennej, a następnie mierzysz długość stringa.
+
+Metoda 2 — ponowny odczyt:
+
+```python
+with open('sample.txt', 'r', encoding='utf-8') as file:
+    print(len(file.read()))
+    file.seek(0)
+    print(repr(file.read()))
+```
+
+`seek(0)` resetuje pozycję strumienia do początku.
+
+Metoda 3 — rozmiar pliku w bajtach:
+
+```python
+import os
+
+print(os.path.getsize('sample.txt'))
+```
+
+Uwaga: to zwraca liczbę bajtów, a nie znaków.
+
+Ważne rozróżnienie
+
+| Operacja | Co mierzy? |
+|-|-|
+| `len(content)` | Liczbę znaków w stringu |
+| `len(content.encode('utf-8'))` | Liczbę bajtów w zakodowanym stringu |
+| `os.path.getsize(path)` | Rozmiar pliku w bajtach |
+
+Przykładowo:
+
+```python
+value = 'ą'
+
+print(len(value))                    # 1
+print(len(value.encode('utf-8')))    # 2
+```
+
+Wniosek: `read()` konsumuje strumień. 
+
+Jeśli potrzebujesz wielokrotnie analizować odczytaną zawartość, zachowaj ją w zmiennej.
+
+Jeśli pracujesz z dużymi plikami, rozważ przetwarzanie strumieniowe zamiast ładowania całości do pamięci.
+
