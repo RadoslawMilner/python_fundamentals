@@ -296,11 +296,11 @@ with open('sample.txt', 'r', encoding='utf-8') as file:
 Dlaczego wynik wynosi `2`?
 
 Kolejność wykonania:
-1. Pierwsze `file.read()` odczytuje całą zawartość pliku.
-2. Kursor znajduje się na końcu pliku (EOF).
-3. Drugie `file.read()` zwraca pusty string `''`.
-4. `repr('')` zwraca `"''"`.
-5. `len("''")` wynosi `2`.
+  1. Pierwsze `file.read()` odczytuje całą zawartość pliku.
+  2. Kursor znajduje się na końcu pliku (EOF).
+  3. Drugie `file.read()` zwraca pusty string `''`.
+  4. `repr('')` zwraca `"''"`.
+  5. `len("''")` wynosi `2`.
 
 To nie jest długość zawartości pliku. To długość reprezentacji pustego stringa.
 
@@ -387,3 +387,172 @@ Jeśli potrzebujesz wielokrotnie analizować odczytaną zawartość, zachowaj j�
 
 Jeśli pracujesz z dużymi plikami, rozważ przetwarzanie strumieniowe zamiast ładowania całości do pamięci.
 
+14. Operacja wstawiania tekstu.
+
+Ani `t`, ani inny tryb otwarcia pliku nie zapewnia operacji wstawiania tekstu.
+
+Tryby `t` i `b` określają sposób obsługi danych:
+- `t` — text mode (domyślny).
+- `b` — binary mode.
+Nie określają sposobu wstawiania lub nadpisywania zawartości.
+
+Jeśli chcesz wstawić tekst w środku pliku, typowym rozwiązaniem jest:
+1. Odczytać zawartość.
+2. Zbudować nowy tekst z wstawionym fragmentem.
+3. Zapisać całość ponownie.
+
+Przykład:
+
+```python
+with open('sample.txt', 'r', encoding='utf-8') as file:
+    content = file.read()
+
+content = content[:2] + 'XYZ' + content[2:]
+
+with open('sample.txt', 'w', encoding='utf-8') as file:
+    file.write(content)
+```
+
+Dla oryginalnego Python otrzymasz: `PyXYZthon`
+
+To podejście ładuje cały plik do pamięci. Przy dużych plikach trzeba rozważyć inne rozwiązanie.
+
+15. Co odpowiada za nadpisywanie?
+
+| Element |	Odpowiedzialność |
+|-|-|
+| Strumień | Utrzymuje aktualną pozycję odczytu/zapisu |
+| Tryb `w` | Przy otwarciu obcina plik do zera |
+| `write()` |	Zapisuje dane od aktualnej pozycji strumienia |
+
+**Nadpisywanie istniejących danych wynika z semantyki zapisu do strumienia w aktualnej pozycji.**
+
+Nie jest to szczególna właściwość trybu `w`.
+
+Możesz to zaobserwować również w trybie `r+`, który pozwala czytać i zapisywać bez obcinania pliku przy otwarciu:
+
+```python
+with open('sample.txt', 'r+', encoding='utf-8') as file:
+    file.seek(0)
+    file.write('Ruby')
+```
+
+Jeżeli plik zawierał Python, wynik będzie Rubyhon.
+
+16. Najważniejsze rozróżnienie: `a+`
+
+| Operacja | Zachowanie |
+|-|-|
+| `seek(0)`	| Ustawia pozycję odczytu na początku |
+| `read()`	| Odczytuje od aktualnej pozycji |
+| `write()`	| Zapisuje na końcu pliku |
+| `tell()`	| Zwraca aktualną pozycję strumienia |
+
+Istotna uwaga: **tryb append gwarantuje dopisywanie na końcu, nawet jeśli pozycja strumienia została zmieniona. To nie jest zwykłe nadpisywanie w aktualnej pozycji, jak w `r+`.**
+
+17. Czym jest buforowanie (buffering)?
+
+Wyobraź sobie zapis danych do pliku:
+
+```python
+with open('sample.txt', 'w', encoding='utf-8') as file:
+    file.write('Python')
+```
+
+Można by oczekiwać, że każde wywołanie `write()` natychmiast przekaże dane do systemu operacyjnego, który zapisze je na dysku.
+
+W praktyce Python stosuje dodatkową warstwę: buffer (bufor).
+
+Schemat wygląda następująco:
+
+![buffering_map](_buffering_map.png)
+
+Bufor jest tymczasowym obszarem pamięci, w którym Python gromadzi dane przed przekazaniem ich do kolejnej warstwy.
+
+Dlaczego Python stosuje buforowanie?
+
+Główny powód to wydajność.
+
+Operacje wejścia/wyjścia (I/O) mają określony koszt. Przekazywanie każdej małej porcji danych osobno oznaczałoby więcej operacji komunikacji z systemem operacyjnym.
+
+Przykład:
+
+```python
+file.write('A')
+file.write('B')
+file.write('C')
+```
+
+Bez buforowania mogłyby wystąpić trzy osobne operacje przekazania danych do systemu operacyjnego.
+
+Z buforowaniem Python może zgromadzić dane:
+
+```
+Buffer: ABC
+```
+
+i przekazać je dalej zbiorczo.
+
+To ogranicza liczbę operacji systemowych i może znacząco poprawić wydajność, szczególnie przy dużej liczbie małych zapisów.
+
+18. Czym jest `flush()`?
+
+`flush()` wymusza opróżnienie bufora Pythona. -> `file.flush()`
+
+Oznacza to, że dane oczekujące w buforze Pythona zostają przekazane do bazowego strumienia.
+
+Ważne rozróżnienie:
+- `flush()` nie zamyka pliku.
+- `flush()` nie zmienia pozycji kursora.
+- `flush()` nie gwarantuje fizycznego zapisania danych na nośniku.
+
+Dlaczego ostatni punkt jest istotny?
+
+Ponieważ system operacyjny również może buforować dane. Samo przekazanie danych z bufora Pythona do systemu operacyjnego nie oznacza jeszcze, że zostały fizycznie zapisane na dysku.
+
+19. `flush()` vs `close()`?
+
+Zamknięcie pliku obejmuje również opróżnienie bufora.
+
+W uproszczeniu:
+
+```
+file.close()
+    |
+    v
+flush pending data
+    |
+    v
+close underlying stream
+    |
+    v
+file.closed == True
+```
+
+Dlatego w typowym kodzie:
+
+```python
+with open('sample.txt', 'w', encoding='utf-8') as file:
+    file.write('Python')
+```
+
+nie musisz ręcznie wywoływać `flush()`.
+
+Po opuszczeniu bloku with kontekst manager zamyka plik. W trakcie zamykania oczekujące dane są opróżniane z bufora.
+
+20. Kiedy ręczne `flush()` ma sens?
+
+Przykładowo, gdy program zapisuje dane stopniowo, ale chce, żeby były przekazywane do systemu operacyjnego jeszcze przed zamknięciem pliku.
+
+Może to być przydatne w przypadku:
+- logów, które powinny być widoczne na bieżąco;
+- długotrwałych procesów;
+- komunikacji przez strumienie;
+- programów, w których inny proces odczytuje aktualnie zapisywane dane.
+
+Nie jest to jednak metoda gwarantująca trwałość danych na fizycznym nośniku. Do tego istnieje między innymi `os.fsync()`.
+
+SUM-UP:
+- `write()` zapisuje dane do strumienia, który może korzystać z bufora.
+- `flush()` wymusza przekazanie oczekujących danych dalej.
+- `close()` zamyka strumień i wcześniej opróżnia bufor.

@@ -385,3 +385,111 @@ next(file)  # 'Ruby\n'
 
 # 4. Jaka będzie pozycja kursora po drugim next()?
 file.tell()  # 12
+
+# Exercise 137 — write() and file cursor positioning
+with open('sample.txt', 'w', encoding='utf-8') as file:
+    file.write("Python")
+    file.seek(0)
+    file.write("Ruby")
+
+with open('sample.txt', 'r', encoding='utf-8') as file:
+    print(repr(file.read()))
+
+# predict:
+# - Końcowa zawartość: 'Rubyon'.
+# - seek(0) nie usuwa zawartości. Przesuwa kursor.
+# - Krótszy zapis nadpisuje tylko odpowiednią część istniejącej zawartości. Pozostałe dane zostają.
+
+# seek() — określa, gdzie nastąpi następny odczyt lub zapis.
+# write() — zapisuje od aktualnej pozycji, zastępując istniejące dane w tym zakresie.
+# tryb: w — obcina plik przy otwarciu.
+# tryb: r+ — pozwala zapisywać bez początkowego obcinania pliku.
+
+# Exercise 138 — File modes: w, a, r+, a+
+# sample.txt: Python
+
+with open('sample.txt', 'r+', encoding='utf-8') as file:
+    file.write('Ruby')
+    print(file.tell())
+
+    file.seek(0)
+    print(repr(file.read()))
+
+# predict:
+# 1. Jaka będzie wartość file.tell() bezpośrednio po write()?
+# Zwroci: 4. Kursor jest w pozycji 0. Napisanie 4 znaków nadpisuje dotychczasowe 4. Przesuwa kursor
+
+# 2. Co zwróci file.read() po seek(0)?
+# Wciaz caly plik: Rubyon
+
+# 3. Czy r+ obcina plik przy otwarciu, tak jak w?
+# nie
+
+# Exercise 139 — r+ vs a+
+# sample.txt: Python
+
+with open('sample.txt', 'a+', encoding='utf-8') as file:
+    print(file.tell()) # 6
+
+    file.seek(0)
+    print(repr(file.read()))
+
+    print(file.tell())
+
+    file.seek(0)
+    file.write('Ruby')
+
+    print(file.tell())
+
+with open('sample.txt', 'r', encoding='utf-8') as file:
+    print(repr(file.read()))
+
+# predict:
+# Co zwróci pierwsze file.tell()?
+# Zatem kursor powinien byc na 6. 
+
+# Co zwróci file.read() po seek(0)?
+# seek(0) działa normalnie dla odczytu. Możesz więc odczytać całą zawartość pliku.
+# 'Python'
+
+# Co zwróci file.tell() po write('Ruby')?
+# W trybie append zapis następuje na końcu pliku, niezależnie od wcześniejszego seek(0).
+# - Początkowy rozmiar: 6 znaków.
+# - Zapis: 4 znaki.
+# - Nowa pozycja: 10.
+
+# Jaka będzie końcowa zawartość pliku?
+# PythonRuby
+
+# Exercise 140 — flush() and buffered writing
+
+with open('sample.txt', 'w', encoding='utf-8') as file:
+    file.write('Python')
+
+    print(file.closed)
+    print(file.tell())
+
+    file.flush()
+
+    print(file.closed)
+    print(file.tell())
+
+with open('sample.txt', 'r', encoding='utf-8') as file:
+    print(repr(file.read()))
+
+# predict
+# 1. Co zwróci file.closed przed flush()?
+# Boolean: False.
+
+# 2. Co zwróci file.tell() przed flush()?
+# 6
+
+# 3. Czy flush() zamyka plik albo zmienia pozycję kursora?
+# neither. Wymusza opróżnienie bufora Pythona.
+
+# 4. Jaka będzie zawartość pliku po ponownym otwarciu?
+# Python
+
+# 5. Dlaczego Python stosuje buforowanie zapisu zamiast za każdym razem natychmiast przekazywać dane do systemu operacyjnego?
+# Powodem jest wydajność oraz fakt iz operacje wejścia/wyjścia (I/O) mają określony koszt.
+# Przekazywanie każdej 'x' porcji danych osobno oznaczałoby więcej operacji komunikacji z systemem operacyjnym.
