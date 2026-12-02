@@ -602,8 +602,214 @@ Pierwszy zapis nie zawiera nowej linii. Drugi ją zawiera, więc powoduje opró�
 
 **IMPORTANT: line buffering dotyczy przede wszystkim trybu tekstowego. Nie należy utożsamiać go z automatycznym opróżnianiem bufora po każdym `write()`.**
 
-## 22. Dlaczego tryb binarny przyjmuje bytes, a nie str?
+## 22. Tryb binarny
+
+### 22.1. Dlaczego tryb binarny przyjmuje bytes, a nie str?
 
 Ponieważ te typy reprezentują różne rzeczy.
 
-`str` reprezentuje tekst, czyli ciąg znaków `Unicode`.
+`str` reprezentuje tekst, czyli ciąg znaków Unicode.
+
+```python
+value = 'Python'
+```
+
+`bytes` reprezentuje sekwencję bajtów, czyli wartości z zakresu 0–255.
+
+```python
+value = b'Python'
+```
+
+To nie są dwa sposoby zapisu tego samego typu danych. To różne reprezentacje danych.
+
+### 22.2. Co się dzieje w trybie tekstowym?
+
+Kiedy zapisujesz:
+
+```python
+file.write('Python')
+```
+
+Python musi zakodować tekst do bajtów, używając określonego kodowania. Przykładowo:
+
+```python
+'Python'.encode('utf-8')
+# b'Python'
+```
+
+Mechanizm wygląda tak:
+
+![string_coding_to_bytes](_string_coding_to_bytes.png)
+
+Podczas odczytu zachodzi proces odwrotny: dekodowanie bajtów do tekstu.
+
+### 22.3. Co się dzieje w trybie binarnym?
+
+```python
+with open('sample.bin', 'wb') as file:
+    file.write(b'Python')
+```
+
+Przekazujesz już gotową sekwencję bajtów.
+
+Dlaczego to ważne?
+
+Nie każdy plik zawiera tekst. Przykładowo:
+- obrazy PNG/JPEG;
+- pliki PDF;
+- archiwa ZIP;
+- pliki wykonywalne;
+- dane binarne z urządzeń.
+
+Python nie powinien próbować interpretować takich danych jako tekstu Unicode.
+
+### 22.4. Czy chodzi o pozycję bajtową?
+
+W trybie binarnym:
+- `tell()` zwraca pozycję w bajtach;
+- `read(size)` odczytuje określoną liczbę bajtów;
+- `write()` zwraca liczbę zapisanych bajtów.
+
+Przykład:
+
+```python
+value = 'ą'
+
+print(len(value))
+print(len(value.encode('utf-8')))
+# 1
+# 2
+```
+
+Jeden znak Unicode zajmuje dwa bajty w UTF-8.
+
+Właśnie dlatego w trybie tekstowym liczba znaków i liczba bajtów nie muszą być takie same.
+
+### Najważniejsze rozróżnienie:
+
+| | Text mode | Binary mode |
+|-|-|-|
+| Dane wejściowe `write()` | `str` |	`bytes` |
+| Encoding/decoding |	Automatyczne | Brak |
+| `read(size)` | Znaki |	Bajty |
+| `tell()` | Opaque text position |	Pozycja bajtowa |
+| `write()` zwraca | Liczbę znaków | Liczbę bajtów |
+
+To ostatnie rozróżnienie łączy się z naszym wcześniejszym tematem `seek()` i `tell()`.
+
+## 23. Encoding and Decoding
+
+Zanim przejdziemy dalej z File Handling, uporządkujmy mechanizm konwersji `str` ↔ `bytes`.
+
+### 23.1 Encoding
+
+Encoding to konwersja tekstu `str` na sekwencję bajtów `bytes`.
+
+```python
+text = 'Python'
+
+encoded = text.encode('utf-8')
+
+print(type(encoded))
+print(encoded)
+
+# <class 'bytes'>
+# b'Python'
+```
+
+Metoda `encode()` należy do typu `str`.
+
+### 23.2. Decoding
+
+Decoding to proces odwrotny: konwersja `bytes` na tekst `str`.
+
+```python
+data = b'Python'
+
+decoded = data.decode('utf-8')
+
+print(type(decoded))
+print(decoded)
+# <class 'str'>
+# Python
+```
+
+Metoda decode() należy do typu bytes.
+
+### 23.3. Dlaczego encoding ma znaczenie?
+
+Ten sam znak może być reprezentowany przez różną liczbę bajtów, zależnie od kodowania.
+
+Przykład UTF-8:
+
+```python
+text = 'Aą€'
+
+encoded = text.encode('utf-8')
+
+print(len(text))
+print(len(encoded))
+print(encoded)
+# 3
+# 6
+# b'A\xc4\x85\xe2\x82\xac'
+```
+
+### 23.4 Encoding errors
+
+Teraz istotny problem praktyczny: co się dzieje, kiedy próbujemy zakodować znak, którego dane kodowanie nie obsługuje?
+
+Przykład:
+
+```python
+text = 'ą'
+
+encoded = text.encode('ascii')
+```
+
+ASCII obsługuje tylko znaki z zakresu 0–127. Znak ą znajduje się poza tym zakresem.
+
+Python zgłosi: `UnicodeEncodeError`
+
+Można kontrolować zachowanie przez parametr `errors`:
+
+```python
+text.encode('ascii', errors='strict')
+text.encode('ascii', errors='ignore')
+text.encode('ascii', errors='replace')
+```
+
+#### encoding:
+
+| Tryb |	Zachowanie |
+|-|-|
+| `strict` |	Zgłasza wyjątek (domyślnie) |
+| `ignore` |	Pomija znaki, których nie można zakodować |
+| `replace` |	Zastępuje je znakiem zastępczym `?` |
+
+#### decoding:
+
+Nie każda sekwencja bajtów jest poprawnym tekstem UTF-8. Jeśli Python napotka nieprawidłową sekwencję:
+
+- `strict` — domyślnie zgłasza `UnicodeDecodeError`.
+- `ignore` — pomija nieprawidłowe bajty.
+- `replace` — zastępuje je znakiem `�` (Unicode Replacement Character, U+FFFD).
+
+### Jedna ważna konsekwencja:
+
+`errors='ignore'` i `errors='replace'` mogą prowadzić do utraty danych.
+
+Przykładowo:
+
+```python
+original = 'ą'
+encoded = original.encode('ascii', errors='ignore')
+decoded = encoded.decode('ascii')
+
+print(original == decoded)
+# False
+```
+
+Po pominięciu znaku nie ma już możliwości jego odtworzenia z otrzymanych bajtów.
+
+W praktyce przy przechowywaniu danych tekstowych UTF-8 z `errors='strict'` jest zazwyczaj właściwym wyborem. Nie maskuje problemów z kodowaniem przez ciche usuwanie lub zastępowanie znaków.

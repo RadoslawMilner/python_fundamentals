@@ -556,4 +556,113 @@ print(file.closed)
 # True
 
 # 4. Dlaczego write() w trybie binarnym przyjmuje bytes, a nie str?
-# DRAFT
+# Ponieważ te typy reprezentują różne rzeczy:
+# - str reprezentuje tekst, czyli ciąg znaków Unicode.
+# - bytes reprezentuje sekwencję bajtów, czyli wartości z zakresu 0–255.
+# To różne reprezentacje danych.
+
+# Exercise 143 — Encoding and Decoding
+text = 'ą€'
+encoded = text.encode('utf-8')
+decoded = encoded.decode('utf-8')
+
+print(len(text))
+print(len(encoded))
+print(len(decoded))
+
+print(encoded == text)
+print(decoded == text)
+
+# 1. Jakie wartości zwrócą trzy wywołania len()?
+# 2
+# 5
+# 2
+
+# 2. Co zwróci encoded == text? Dlaczego?
+# False. Poniewaz te zmienne maja inne typy. encodeed to klasa bytes. text to klasa str. 
+
+# 3. Co zwróci decoded == text? Dlaczego?
+# True. Poniewaz. decoded to przywrocony pierwrotny text
+
+# 4. Czy encode() i decode() modyfikują oryginalny obiekt, czy tworzą nowy?
+# str i bytes są typami immutable.
+# encode() i decode() nie modyfikują obiektów wejściowych — zwracają obiekty wynikowe.
+
+# Exercise 144 — Encoding errors
+text = 'Python ą'
+
+print(text.encode('ascii', errors='ignore'))
+print(text.encode('ascii', errors='replace'))
+
+try:
+    print(text.encode('ascii'))
+except UnicodeEncodeError as error:
+    print(type(error).__name__)
+
+# b'Python'
+# b'Python ?'
+# UnicodeEncodeError
+
+print(text.encode('ascii', errors='ignore')) # b'Python'
+# Pomijamy 'ą'. Niemozemy tego znaku zakodować, poniewaz znajduje się on poza zakresem ASCII. Więc ignorujemy error, jednoczesnie pomijając ten znak w trakcie konwersji.
+print(text.encode('ascii', errors='replace')) # b'Python ?'
+# Zastępujemy 'ą' znakiem: '?'. Niemozemy tego znaku zakodować, poniewaz znajduje się on poza zakresem ASCII. Więc zamieniamy ten znak na znak zastępczy w trakcie konwersji.
+# w kodowaniu ASCII jest to bajt 0x3F
+
+# blok: try/except:
+# 1. encode('ascii') próbuje zakodować tekst.
+# 2. Nie może zakodować ą.
+# 3. Zostaje zgłoszony UnicodeEncodeError.
+# 4. except przechwytuje wyjątek.
+# 5. type(error).__name__ zwraca nazwę jego klasy jako str.
+
+# type(error) -> <class 'UnicodeEncodeError'>
+# type(error).__name__ -> 'UnicodeEncodeError'
+
+# Exercise 145 — Decoding errors
+data = b'Python \xff'
+
+print(data.decode('utf-8', errors='ignore'))
+print(data.decode('utf-8', errors='replace'))
+
+try:
+    print(data.decode('utf-8'))
+except UnicodeDecodeError as error:
+    print(type(error).__name__)
+
+# predicted output:
+# Python
+# Python �
+# UnicodeDecodeError
+
+# Różnica między encoding i decoding:
+# | Operacja                  | errors='replace' | Zastępczy znak
+# | Encoding (str → bytes)	  | Bajt zastępczy	 | ? (0x3F w ASCII)
+# | Decoding (bytes → str)	  | Znak zastępczy   | � (U+FFFD)
+
+# Różnica:
+# - podczas encoding wynik musi być reprezentowalny w docelowym kodowaniu, tutaj ASCII.
+# - podczas decoding Python tworzy obiekt str, więc może użyć Unicode Replacement Character.
+
+# Exercise 146 — Reading a file with the wrong encoding
+# Mamy plik zapisany jako UTF-8:
+with open('sample.txt', 'w', encoding='utf-8') as file:
+    file.write('Python ą')
+
+# Następnie odczytujemy go z użyciem ASCII:
+with open('sample.txt', 'r', encoding='ascii') as file:
+    content = file.read()
+
+print(content)
+# output: UnicodeDecodeError: 'ascii' codec can't decode byte 0xc4 in position 7: ordinal not in range(128)
+
+# 1. Czy read() zwróci tekst?
+# Nie. read() rozpocznie odczyt, ale nie zakończy go poprawnie.
+# Podczas dekodowania napotka bajty reprezentujące 'ą', których ASCII nie potrafi zdekodować.
+
+# 2. Czy wystąpi wyjątek? Jeśli tak, jaki?
+# UnicodeDecodeError — problem z konwersją bytes → str.
+# Tutaj czytamy plik, więc wykonujemy decoding.
+
+# 3. Czy plik zostanie zamknięty mimo wyjątku?
+# Tak. Wyjątek propaguje się poza blok with, ale zanim to nastąpi, Python wywołuje __exit__() context managera. W przypadku pliku powoduje to jego zamknięcie.
