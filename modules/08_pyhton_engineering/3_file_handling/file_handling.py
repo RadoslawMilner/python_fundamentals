@@ -493,3 +493,67 @@ with open('sample.txt', 'r', encoding='utf-8') as file:
 # 5. Dlaczego Python stosuje buforowanie zapisu zamiast za każdym razem natychmiast przekazywać dane do systemu operacyjnego?
 # Powodem jest wydajność oraz fakt iz operacje wejścia/wyjścia (I/O) mają określony koszt.
 # Przekazywanie każdej 'x' porcji danych osobno oznaczałoby więcej operacji komunikacji z systemem operacyjnym.
+
+# Exercise 141 — open() and the buffering parameter
+# no sample file this time
+
+with open('sample.txt', 'w', buffering=1, encoding='utf-8') as file:
+    file.write('Python')
+
+    print(file.tell())
+
+    file.write('\n')
+
+    print(file.tell())
+
+    file.write('Ruby')
+
+    print(file.tell())
+
+    print(file.closed)
+
+print(file.closed)
+
+# Operacja        |	Kursor (tell()) |	Zdarzenie
+# write('Python') |	6	              | Brak znaku nowej linii, bufor nie jest opróżniany
+# write('\n')	    | 7	              | Line buffering powoduje flush()
+# write('Ruby')	  | 11	            | Brak znaku nowej linii, zapis pozostaje w buforze
+# Wyjście z with	| —	              | Zamknięcie pliku i opróżnienie bufora
+
+# Stan pliku:
+# - Wewnątrz with: file.closed == False.
+# - Po with: file.closed == True.
+
+# file.tell() i stan bufora opisują dwie różne rzeczy.
+# - tell() informuje o aktualnej pozycji w strumieniu.
+# - flush() dotyczy przekazywania danych z bufora do kolejnej warstwy I/O.
+# Dlatego opróżnienie bufora nie oznacza resetowania kursora.
+
+# Exercise 142 — buffering=0
+# no sample file this time
+
+with open('sample.bin', 'wb', buffering=0) as file:
+    print(file.write(b'Python'))
+    print(file.tell())
+
+    print(file.write(b'Ruby'))
+    print(file.tell())
+
+    print(file.closed)
+
+print(file.closed)
+
+# 1. Co zwrócą oba wywołania write()?
+# 6
+# 4
+
+# 2. Jakie będą wartości tell()?
+# 6
+# 10
+
+# 3. Jakie będą wartości closed?
+# False
+# True
+
+# 4. Dlaczego write() w trybie binarnym przyjmuje bytes, a nie str?
+# DRAFT

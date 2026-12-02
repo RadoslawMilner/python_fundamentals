@@ -487,6 +487,7 @@ Bez buforowania mogłyby wystąpić trzy osobne operacje przekazania danych do s
 
 Z buforowaniem Python może zgromadzić dane:
 
+
 ```
 Buffer: ABC
 ```
@@ -515,6 +516,7 @@ Ponieważ system operacyjny również może buforować dane. Samo przekazanie da
 Zamknięcie pliku obejmuje również opróżnienie bufora.
 
 W uproszczeniu:
+
 
 ```
 file.close()
@@ -556,3 +558,35 @@ SUM-UP:
 - `write()` zapisuje dane do strumienia, który może korzystać z bufora.
 - `flush()` wymusza przekazanie oczekujących danych dalej.
 - `close()` zamyka strumień i wcześniej opróżnia bufor.
+
+21. Funkcja `open()` i buffering
+
+Funkcja `open()` udostępnia parametr buffering:
+
+```python
+open(file, mode='r', buffering=-1, encoding=None)
+```
+
+W trybie tekstowym i binarnym jego zachowanie jest nieco inne.
+
+| Wartość | Tryb |Znaczenie |
+|-|-|-|
+| -1 | Oba | Domyślne buforowanie systemowe |
+| 0	| Tylko tryb binarny | Wyłączenie buforowania
+| 1	| Tylko tryb tekstowy | Line buffering |
+| większa od 1 | Oba | Bufor o określonym rozmiarze w bajtach |
+
+Line buffering oznacza, że bufor jest opróżniany po napotkaniu znaku nowej linii podczas zapisu.
+
+Przykład:
+
+```python
+with open('sample.txt', 'w', buffering=1, encoding='utf-8') as file:
+    file.write('Python')
+    file.write('\n')
+    file.write('Ruby')
+```
+
+Pierwszy zapis nie zawiera nowej linii. Drugi ją zawiera, więc powoduje opróżnienie bufora.
+
+IMPORTANT: line buffering dotyczy przede wszystkim trybu tekstowego. Nie należy utożsamiać go z automatycznym opróżnianiem bufora po każdym `write()`.
