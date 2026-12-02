@@ -1,8 +1,8 @@
-## Module 06.2 — Strings: String Methods
+# Module 06.2 — Strings: String Methods
 
 Dotychczas poznaliśmy podstawowe operacje na stringach. Teraz rozszerzymy je o metody wykorzystywane przy czyszczeniu, walidacji i parsowaniu danych.
 
-1. Whitespace — `strip()`, `lstrip()`, `rstrip()`
+## 1. Whitespace — `strip()`, `lstrip()`, `rstrip()`
 
 Whitespace to m.in. spacje, tabulatory i znaki nowej linii.
 
@@ -20,7 +20,7 @@ text = "###Python###"
 text.strip("#")  # "Python"
 ```
 
-Uwaga: `strip("#")` usuwa wskazane znaki z obu końców, a nie konkretny podciąg znaków.
+**Uwaga: `strip("#")` usuwa wskazane znaki z obu końców, a nie konkretny podciąg znaków.**
 
 przykład:
 
@@ -32,7 +32,7 @@ print(value.lstrip("w")) # .example.com
 print(value.rstrip(".com")) # www.example
 ```
 
-Mechanizm
+### Mechanizm:
 
 Kluczowa subtelność: argument chars nie jest traktowany jako fragment tekstu. Jest zbiorem znaków, które Python usuwa kolejno z odpowiedniej strony, dopóki napotyka znaki należące do tego zbioru.
 
@@ -40,7 +40,7 @@ Kluczowa subtelność: argument chars nie jest traktowany jako fragment tekstu. 
 2. `lstrip("w")` — usuwa początkowe znaki w. Rezultat: .example.com.
 3. `rstrip(".com")` — usuwa końcowe znaki należące do zbioru ., c, o, m. Rezultat: www.example.
 
-Ważne rozróżnienie: `removeprefix()`, `removesuffix()`
+### Ważne rozróżnienie: `removeprefix()`, `removesuffix()`
 
 ```python
 "www.example.com".strip("w.com")  # "example"
@@ -50,7 +50,7 @@ Ważne rozróżnienie: `removeprefix()`, `removesuffix()`
 Oba przykłady dają ten sam wynik, ale działają na zupełnie innych zasadach. `removeprefix()` i `removesuffix()` usuwają konkretne fragmenty tekstu.
 
 
-2. `startswith()`, `endswith()`
+## 2. `startswith()`, `endswith()`
 
 Przydatne przy walidacji i klasyfikacji tekstu.
 
@@ -60,9 +60,9 @@ filename.startswith("report")  # True
 filename.endswith(".csv")     # True
 ```
 
-Obie metody zwracają boolean.
+Obie metody zwracają `Boolean`.
 
-3. Searching — `find()` i `index()`
+## 3. Searching — `find()` i `index()`
 
 Obie metody szukają podciągu.
 
@@ -72,16 +72,16 @@ text.find("Pro")   # 7
 text.index("Pro")  # 7
 ```
 
-Różnica:
+#### Różnica:
 
 | Metoda | Gdy nie znajdzie tekstu |
 | - | - |
 | find() | Zwraca -1 |
 | index() | Rzuca ValueError |
 
-Do bezpiecznego wyszukiwania często wygodniejszy jest find().
+Do bezpiecznego wyszukiwania często wygodniejszy jest `find()`.
 
-4. Replacing — `replace()`
+## 4. Replacing — `replace()`
 
 ```python
 text = "I like Ruby"
@@ -97,7 +97,7 @@ text.replace("apple", "orange", 1)
 # "orange apple apple"
 ```
 
-5. Splitting & Joining
+## 5. Splitting & Joining
 
 Poznaliśmy już oba mechanizmy, ale teraz uporządkujmy ich relację.
 
@@ -116,9 +116,9 @@ parts = ["Alex", "32", "Warsaw"]
 # "Alex | 32 | Warsaw"
 ```
 
-Ważne: join() jest metodą separatora, a nie listy.
+**Ważne: join() jest metodą separatora, a nie listy.**
 
-6. Czym jest `repr()`?
+## 6. Czym jest `repr()`?
 
 `repr()` to wbudowana funkcja Pythona, która zwraca tekstową reprezentację obiektu przeznaczoną przede wszystkim do diagnostyki i debugowania.
 
@@ -138,11 +138,11 @@ Python
 'Python\n'
 ```
 
-Różnica:
+### Różnica:
 - `print()` wyświetla zawartość stringa.
 - `repr()` pokazuje jego reprezentację, w tym znaki specjalne, które normalnie nie są widoczne.
 
-Przykłady:
+### Przykłady:
 
 | Wartość	| `print()` | `repr()` |
 |-|-|-|
@@ -152,7 +152,7 @@ Przykłady:
 | `""` |	nic |	'' |
 | `"Python\tRuby"` | Python + tabulator + Ruby | `'Python\tRuby'` |
 
-7. `splitlines()`
+## 7. `splitlines()`
 
 Input:
 
@@ -166,9 +166,9 @@ print(line.splitlines()) # ['  Python']
 
 `splitlines()` rozpoznaje znaki końca linii i usuwa je z wynikowych elementów. 
 
-Pamiętaj, ze NIE usuwa początkowych i koncowych spacji!
+**Pamiętaj, ze NIE usuwa początkowych i koncowych spacji!**
 
-8. `isspace()`
+## 8. `isspace()`
 
 `str.isspace()` sprawdza, czy wszystkie znaki w stringu są whitespace.
 

@@ -1,6 +1,6 @@
-## Module 05.4 — Dictionaries
+# Module 05.4 — Dictionaries
 
-Dictionary (dict) przechowuje dane w postaci par key → value.
+Dictionary (`dict`) przechowuje dane w postaci par `key` → `value`.
 
 ```python
 user = {
@@ -10,14 +10,14 @@ user = {
 }
 ```
 
-Właściwości:
+### Właściwości:
 - Mutable — można zmieniać zawartość.
 - Keys są unikalne.
-- Keys muszą być hashable (np. str, int, tuple zawierający hashable values).
+- Keys muszą być hashable (np. `str`, `int`, `tuple` zawierający hashable values).
 - Values mogą być dowolnymi obiektami.
 - Zachowuje kolejność wstawiania elementów (Python 3.7+).
 
-1. Odczyt i modyfikacja
+## 1. Odczyt i modyfikacja
 
 ```python
 user["name"]              # "Alex"
@@ -25,24 +25,25 @@ user["age"] = 31          # aktualizacja
 user["city"] = "Warsaw"   # dodanie
 ```
 
-Uwaga: odczyt nieistniejącego klucza przez user["email"] powoduje KeyError.
+**Uwaga: odczyt nieistniejącego klucza przez `user["email"]` powoduje `KeyError`.**
 
-Bezpieczniejsza alternatywa:
+#### Bezpieczniejsza alternatywa:
 
 ```python
 user.get("email")           # None
 user.get("email", "N/A")    # "N/A"
 ```
 
-2. Usuwanie
+## 2. Usuwanie
 
 | Operacja | Działanie |
+|-|-|
 | pop(key) | Usuwa klucz i zwraca jego wartość |
 | popitem() |	Usuwa i zwraca ostatnią parę |
 | del dict[key] | Usuwa wskazany klucz |
 | clear() |	Usuwa wszystkie elementy |
 
-3. Iterowanie
+## 3. Iterowanie
 
 ```python
 for key in user:
@@ -55,9 +56,9 @@ for key, value in user.items():
     print(key, value)
 ```
 
-Zapamiętaj: .items() zwraca pary (key, value).
+**Zapamiętaj: `.items()` zwraca pary (`key`, `value`).**
 
-4. Membership
+## 4. Membership
 
 ```python
 "name" in user

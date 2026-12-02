@@ -1,8 +1,8 @@
-## Module 04.1 — Functions
+# Module 04.1 — Functions
 
 To jeden z najważniejszych modułów. Zaczniemy budować kod w postaci niezależnych jednostek odpowiedzialności.
 
-Cele:
+### Cele:
 - definiowanie funkcji,
 - parametry i argumenty,
 - return vs print,
@@ -11,7 +11,7 @@ Cele:
 - funkcje zwracające kolekcje,
 - rozbijanie problemów na mniejsze funkcje.
 
-1. Theory — Function Basics
+## 1. Theory — Function Basics
 
 Defining a function
 
@@ -20,7 +20,7 @@ def greet():
     print("Hello!")
 ```
 
-def definiuje funkcję. Samo zdefiniowanie nie powoduje jej wykonania.
+`def` definiuje funkcję. Samo zdefiniowanie nie powoduje jej wykonania.
 
 Wywołanie:
 
@@ -28,7 +28,7 @@ Wywołanie:
 greet()
 ```
 
-Parameters vs arguments
+### Parameters vs arguments
 
 ```python
 def greet(name):
@@ -40,7 +40,7 @@ greet("Alex")
 - name — parameter (parametr funkcji).
 - "Alex" — argument przekazany podczas wywołania.
 
-Multiple parameters
+### Multiple parameters
 
 ```python
 def calculate_total(price, quantity):
@@ -51,12 +51,12 @@ calculate_total(25, 4)
 ```
 
 Funkcja może przyjmować wiele argumentów.
-return vs print
-To bardzo ważne rozróżnienie.
 
-print() wyświetla wartość.
+## 2. `return` vs `print`
 
-return przekazuje wynik z funkcji do miejsca, w którym została wywołana.
+`print()` wyświetla wartość.
+
+`return` przekazuje wynik z funkcji do miejsca, w którym została wywołana.
 
 ```python
 def calculate_total(price, quantity):
@@ -73,4 +73,5 @@ Wynik zwrócony przez return możesz:
 - przekazać do innej funkcji,
 - wykorzystać w obliczeniach,
 - zwrócić z kolejnej funkcji.
+
 Funkcje powinny przede wszystkim dostarczać wynik, a nie zajmować się jego wyświetlaniem. Rozdzielamy logikę od prezentacji.

@@ -1,12 +1,12 @@
-## Module 07 — Iterators & Generators
+# Module 07 — Iterators & Generators
 
 To jeden z ważniejszych modułów w kontekście Data Engineering. Wprowadzimy mechanizm, który pozwala przetwarzać dane element po elemencie, bez konieczności ładowania całej kolekcji do pamięci.
 
-Zaczniemy od iteratorów.
+#### Zaczniemy od iteratorów.
 
-1. Iterable vs Iterator
+## 1. Iterable vs Iterator
 
-To dwa różne pojęcia.
+#### To dwa różne pojęcia.
 
 Iterable — obiekt, po którym można iterować.
 
@@ -17,7 +17,7 @@ Przykłady:
 - dict
 - set
 
-Iterator — obiekt, który dostarcza kolejne elementy i pamięta, gdzie zakończył poprzednie pobieranie.
+#### Iterator — obiekt, który dostarcza kolejne elementy i pamięta, gdzie zakończył poprzednie pobieranie.
 
 Sprawdźmy:
 
@@ -26,7 +26,7 @@ numbers = [10, 20, 30]
 iterator = iter(numbers)
 ```
 
-iter() pobiera iterator z iterable.
+`iter()` pobiera iterator z iterable.
 
 Teraz:
 
@@ -36,19 +36,21 @@ next(iterator)  # 20
 next(iterator)  # 30
 ```
 
-Każde wywołanie next() przesuwa iterator do kolejnego elementu.
+Każde wywołanie `next()` przesuwa iterator do kolejnego elementu.
 
 Kiedy elementów zabraknie:
 
+```python
 next(iterator)
+```
 
-Python zgłosi StopIteration.
+Python zgłosi `StopIteration`.
 
-To nie jest błąd w działaniu iteratora. To standardowy sygnał, że nie ma już kolejnych elementów.
+To nie jest błąd w działaniu iteratora -> To standardowy sygnał, że nie ma już kolejnych elementów.
 
-2. Jak działa pętla for?
+## 2. Jak działa pętla for?
 
-To bardzo ważne.
+**To bardzo ważne.**
 
 Kiedy piszesz:
 ```python
@@ -73,9 +75,9 @@ Czyli for automatycznie obsługuje iterator i StopIteration.
 
 Nie musisz tego robić ręcznie.
 
-3. Iterator jest stanowy
+## 3. Iterator jest stanowy
 
-To kluczowa właściwość.
+**To kluczowa właściwość.**
 
 ```python
 numbers = [10, 20, 30]
@@ -93,7 +95,9 @@ for num in iterator:
 
 otrzymasz tylko:
 
+```
 30
+```
 
 Dlaczego? Ponieważ iterator pamięta aktualną pozycję.
 

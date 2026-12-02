@@ -1,12 +1,14 @@
-## Module 05.2  — Collections: Tuples
+# Module 05.2  — Collections: Tuples
 
-1. Theory
+### 1. Theory
 
 Tuple jest uporządkowaną, niemutowalną sekwencją.
 
+```python
 coordinates = (52.23, 21.01)
+```
 
-Najważniejsze właściwości:
+### 2. Najważniejsze właściwości:
 
 | Property | Tuple |
 | - | - |
@@ -16,14 +18,14 @@ Najważniejsze właściwości:
 | Indexing | Yes |
 | Slicing |	Yes |
 
-Accessing elements
+### 3. Accessing elements
 
 ```python
 coordinates[0]   # 52.23
 coordinates[-1]  # 21.01
 ```
 
-Immutability
+### 4. Immutability
 
 Nie możesz przypisać nowej wartości do istniejącego elementu:
 
@@ -45,7 +47,7 @@ Python automatycznie przypisuje wartości do zmiennych.
 
 To mechanizm, który już widziałeś przy dict.items().
 
-Single-element tuple
+### 5. Single-element tuple
 
 Ważny szczegół składniowy:
 

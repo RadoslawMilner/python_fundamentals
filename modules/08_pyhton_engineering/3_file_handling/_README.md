@@ -1,8 +1,8 @@
-## Module 08.3 — File Handling
+# Module 08.3 — File Handling
 
 Zaczynamy od mechanizmu obsługi plików w Pythonie. Najpierw poznamy cykl życia pliku, później operacje odczytu i zapisu.
 
-1. open() — otwieranie pliku
+## 1. open() — otwieranie pliku
 
 Podstawowa funkcja:
 
@@ -22,12 +22,12 @@ file.write("Hello Python")
 file.close()
 ```
 
-Co tu się dzieje:
+### Co tu się dzieje:
   1. `open()` otwiera plik i zwraca obiekt pliku.
   2. `write()` zapisuje tekst.
   3. `close()` zamyka plik i finalizuje zapis.
 
-2. with open() — zarządzanie cyklem życia
+## 2. with open() — zarządzanie cyklem życia
 
 Tutaj wykorzystujemy mechanizm, który właśnie ukończyliśmy:
 
@@ -46,14 +46,20 @@ Mechanicznie:
 
 Nawet gdy wewnątrz bloku wystąpi wyjątek, zamknięcie pliku nadal nastąpi.
 
-3. `file.closed` zwraca `Boolean`. W bloku `with` -> `False`. Poniewaz blok `with` nie został jeszcze zakończony.
-Po bloku `with` -> `True`
+## 3. `file.closed`
 
-  `closed` jest atrybutem obiektu pliku, a nie metodą. Dlatego nie znajdziesz go jako `closed()`. [Atrybut closed](https://docs.python.org/3/library/io.html#io.IOBase.closed)
+Zwraca `Boolean`. 
 
-4. Po bloku `with` file nadal istnieje.
+W bloku `with` zwraca: `False`. Poniewaz blok `with` nie został jeszcze zakończony.
 
-Python nie tworzy osobnego scope dla instrukcji with. Zmienna przypisana w bloku pozostaje dostępna po jego zakończeniu.
+Po bloku `with` zwraca: `True`. Poniewaz blok `with` został juz zakończony.
+
+### `closed` jest atrybutem obiektu pliku, a nie metodą. Dlatego nie znajdziesz go jako `closed()`. [Atrybut closed](https://docs.python.org/3/library/io.html#io.IOBase.closed)
+
+## 4. Po bloku `with` `file` nadal istnieje.
+
+Python nie tworzy osobnego scope dla instrukcji `with`. Zmienna przypisana w bloku pozostaje dostępna po jego zakończeniu.
+
 ```python
 with open("sample.txt", "w", encoding="utf-8") as file:
     passprint(file.closed)  # True
@@ -62,8 +68,10 @@ with open("sample.txt", "w", encoding="utf-8") as file:
 
 Masz nadal referencję do obiektu pliku, ale zasób jest zamknięty.
 
-4. Czy można ponownie otworzyć plik?
+## 5. Czy można ponownie otworzyć plik?
+
 Tu ważne rozróżnienie:
+
 ```python
 open("sample.txt", "r", encoding="utf-8")
 ```
@@ -71,15 +79,16 @@ open("sample.txt", "r", encoding="utf-8")
 Otwierasz plik ponownie, tworząc nowy obiekt pliku.
 
 Natomiast:
+
 ```python
 file.read()
 ```
 
 Nie zadziała, ponieważ istniejący obiekt file jest już zamknięty. Dostaniesz `ValueError: I/O operation on closed file.`
 
-`open()` przyjmuje ścieżkę do pliku, a nie zamknięty obiekt pliku.
+#### `open()` przyjmuje ścieżkę do pliku, a nie zamknięty obiekt pliku.
 
-Kluczowy model mentalny - Rozdzielamy trzy rzeczy:
+### Kluczowy model mentalny - Rozdzielamy trzy rzeczy:
 
 | Element |	Stan po `with` |
 | - | - |
@@ -89,7 +98,7 @@ Kluczowy model mentalny - Rozdzielamy trzy rzeczy:
 
 To dokładnie ten sam model zarządzania zasobami, który poznaliśmy przy `ManagedConnection` i `ExitStack`.
 
-5. Poznajmy teraz tryby otwierania plików.
+## 6. Poznajmy teraz tryby otwierania plików.
 
 | Mode | Znaczenie |
 | -----| ----------|
@@ -103,7 +112,8 @@ To dokładnie ten sam model zarządzania zasobami, który poznaliśmy przy `Mana
 | `b`  | tryb binarny |
 | `t`  | tryb tekstowy(domyślny) |
 
-6. Co można zrobić z zamkniętym obiektem?
+## 7. Co można zrobić z zamkniętym obiektem?
+
 Możesz nadal korzystać z jego właściwości i metod, które nie wymagają otwartego zasobu.
 
 ```python
@@ -115,41 +125,44 @@ print(file.encoding)     # utf-8
 print(repr(file))
 ```
 
-7. Kodowanie i pozycja kursora
+## 8. Kodowanie i pozycja kursora
 
-W trybie tekstowym ("r"):
-- tell() zwraca wartość pozycji, którą można wykorzystać do późniejszego odtworzenia pozycji przez seek().
+### W trybie tekstowym `"r"`:
+- `tell()` zwraca wartość pozycji, którą można wykorzystać do późniejszego odtworzenia pozycji przez `seek()`.
 - Nie należy traktować tej wartości jako uniwersalnego indeksu znaku ani liczby bajtów.
-- seek(7) jest poprawne jako absolutne ustawienie pozycji, ale przy bardziej złożonych kodowaniach nie oznacza po prostu siódmego znaku.
+- `seek(7)` jest poprawne jako absolutne ustawienie pozycji, ale przy bardziej złożonych kodowaniach nie oznacza po prostu siódmego znaku.
 
-W trybie binarnym ("rb"):
-- tell() zwraca pozycję w bajtach.
-- seek(7) przesuwa kursor na ósmy bajt, licząc od początku (indeks 7).
+### W trybie binarnym `"rb"`:
+- `tell()` zwraca pozycję w bajtach.
+- `seek(7)` przesuwa kursor na ósmy bajt, licząc od początku (indeks 7).
 
 Przykład różnicy:
+
 ```python
 with open("sample.txt", "rb") as file:
     file.seek(7)
     print(file.tell())  # 7
 ```
 
-Istotny model mentalny:
+### Istotny model mentalny:
 
 | Tryb | Pozycja kursora |
 | - | - |
-| Text (r) | Pozycja tekstowa, niekoniecznie indeks znaku |
-| Binary (rb) |	Pozycja bajtowa |
+| Text `'r'` | Pozycja tekstowa, niekoniecznie indeks znaku |
+| Binary `'rb'` |	Pozycja bajtowa |
 
-8. Iterowanie obiektu pliku.
+## 8. Iterowanie obiektu pliku.
 
-Cały plik NIE jest odczytywany przed iteracją
+**Cały plik NIE jest odczytywany przed iteracją**
+
 Obiekt pliku jest iteratorem.
 
 Python wykorzystuje iterator protocol:
+
 - `iter(file)` zwraca iterator pliku.
 - `next(file)` pobiera kolejną linię.
 - Kolejne wywołania `next()` pobierają następne linie.
-- Po zakończeniu pliku iterator zgłasza StopIteration.
+- Po zakończeniu pliku iterator zgłasza `StopIteration`.
 
 To jest mechanizm odczytu sekwencyjnego.
 
@@ -157,7 +170,7 @@ Nie jest potrzebna lista zawierająca wszystkie linie.
 
 Po zakończeniu pętli wszystkie linie zostały odczytane. Kursor znajduje się na EOF.
 
-Ważne rozróżnienie:
+### Ważne rozróżnienie:
 - Lazy iteration nie oznacza braku odczytu.
 - Lazy iteration oznacza, że dane są pobierane stopniowo, zamiast ładować cały plik do pamięci.
 
@@ -176,25 +189,25 @@ with open("sample.txt", "r", encoding="utf-8") as file:
         print(line)
 ```
 
-Ważna zasada: `seek(0)` ustawia strumień na początku. `next(file)` pobiera następną linię względem aktualnej pozycji, a nie względem poprzedniego stanu iteratora.
+**Ważna zasada: `seek(0)` ustawia strumień na początku. `next(file)` pobiera następną linię względem aktualnej pozycji, a nie względem poprzedniego stanu iteratora.**
 
-9. read() vs readlines() vs iteration
+## 9. Metody: read() vs readlines() vs iteration
 
-- A
+### A:
 
 ```python
 with open("large.txt", "r", encoding="utf-8") as file:
     data = file.read()
 ```
 
-- B
+### B:
 
 ```python
 with open("large.txt", "r", encoding="utf-8") as file:
     lines = file.readlines()
 ```
 
-- C
+### C:
 
 ```python
 with open("large.txt", "r", encoding="utf-8") as file:
@@ -202,43 +215,43 @@ with open("large.txt", "r", encoding="utf-8") as file:
         process(line)
 ```
 
-  1. Zapotrzebowanie na pamięć
+### 9.1. Zapotrzebowanie na pamięć
 
-  Zarówno A, jak i B mogą wymagać pamięci proporcjonalnej do rozmiaru całego pliku.
+Zarówno A, jak i B mogą wymagać pamięci proporcjonalnej do rozmiaru całego pliku.
 
-  | Wariant | Operacja | Pamięć |
-  |-|-|-|
-  | A — `read()` | Cały plik jako jeden `str` |	O(n) |
-  | B — `readlines()` |	Cały plik jako lista `str` | O(n), dodatkowy narzut listy i obiektów |
-  | C — iteracja | Jedna linia naraz | Zwykle O(k), gdzie k to rozmiar przetwarzanej linii |
+| Wariant | Metoda | Operacja | Pamięć |
+|-|-|-|-|
+| A | `read()` | Cały plik jako jeden `str` |	O(n) |
+| B | `readlines()` |	Cały plik jako lista `str` | O(n), dodatkowy narzut listy i obiektów |
+| C | iteracja | Jedna linia naraz | Zwykle O(k), gdzie k to rozmiar przetwarzanej linii |
 
-  B może zużywać więcej pamięci niż A, ponieważ oprócz zawartości tekstowej utrzymuje listę i osobne obiekty reprezentujące linie.
+B może zużywać więcej pamięci niż A, ponieważ oprócz zawartości tekstowej utrzymuje listę i osobne obiekty reprezentujące linie.
 
-  Ważne: readlines() również nie odczytuje pliku stopniowo dla użytkownika. Odczytuje linie i gromadzi je w liście przed zwróceniem wyniku.
+**Ważne: readlines() również nie odczytuje pliku stopniowo dla użytkownika. Odczytuje linie i gromadzi je w liście przed zwróceniem wyniku.**
 
-  2. Przetwarzanie stopniowe
+### 9.2. Przetwarzanie stopniowe
 
-  Pamiętać, ze (IMPORTANT !!!) obiekt pliku jest iteratorem, a nie generatorem. Oba mechanizmy realizują jednak lazy iteration.
+### IMPORTANT !!! -> Obiekt pliku jest iteratorem, a nie generatorem. Oba mechanizmy realizują jednak lazy iteration.
 
   ```python
   for line in file:
       process(line)
   ```
 
-  Python pobiera kolejną linię dopiero podczas kolejnej iteracji.
+Python pobiera kolejną linię dopiero podczas kolejnej iteracji.
 
-  3. Czy C zawsze jest najlepszy?
+### 9.3. Czy C zawsze jest najlepszy?
 
-  Dobór zależy od charakteru operacji.
+Dobór zależy od charakteru operacji.
 
-  Przykłady:
-  - `read()` — potrzebujesz całej zawartości jako jednego ciągu znaków.
-  - `readlines()` — potrzebujesz listy linii, np. do wielokrotnego indeksowania.
-  - Iteracja — potrzebujesz przetwarzać dane sekwencyjnie, bez ładowania całości do pamięci.
+Przykłady:
+- `read()` — potrzebujesz całej zawartości jako jednego ciągu znaków.
+- `readlines()` — potrzebujesz listy linii, np. do wielokrotnego indeksowania.
+- Iteracja — potrzebujesz przetwarzać dane sekwencyjnie, bez ładowania całości do pamięci.
 
-  Jeżeli `process(line)` przechowuje wszystkie linie w innej liście, to tracisz korzyść pamięciową iteracji.
+Jeżeli `process(line)` przechowuje wszystkie linie w innej liście, to tracisz korzyść pamięciową iteracji.
 
-10. Pozycja/zachowanie strumienia - `write()` przesuwa kursor
+## 10. Pozycja/zachowanie strumienia - `write()` przesuwa kursor
 
 Wynika to z semantyki operacji zapisu na strumieniu plikowym: zapis odbywa się w jego aktualnej pozycji, a po zapisaniu danych pozycja zostaje przesunięta za zapisany fragment.
 
@@ -276,16 +289,16 @@ with open("sample.txt", "w", encoding="utf-8") as file:
 
 W trybie `w` plik zostaje najpierw wyczyszczony, ale to nie oznacza, że pozycja strumienia pozostaje na 0 po zapisie.
 
-11. `write()` vs `writelines()`
+## 11. `write()` vs `writelines()`
 
 | Metoda | Zwraca | Dodaje `\n` |
 |-|-|-|
 | `write()` | liczbę zapisanych znaków | Nie |
 | `writelines()` | `None` | Nie |
 
-12. Kursor Pointer przesuwanie shifting
+## 12. Kursor Pointer przesuwanie shifting
 
-Przykład 1:
+### Przykład 1:
 
 ```python
 with open('sample.txt', 'r', encoding='utf-8') as file:
@@ -295,7 +308,7 @@ with open('sample.txt', 'r', encoding='utf-8') as file:
 
 Dlaczego wynik wynosi `2`?
 
-Kolejność wykonania:
+### Kolejność wykonania:
   1. Pierwsze `file.read()` odczytuje całą zawartość pliku.
   2. Kursor znajduje się na końcu pliku (EOF).
   3. Drugie `file.read()` zwraca pusty string `''`.
@@ -304,7 +317,7 @@ Kolejność wykonania:
 
 To nie jest długość zawartości pliku. To długość reprezentacji pustego stringa.
 
-Przykład 2:
+### Przykład 2:
 
 ```python
 with open('sample.txt', 'r', encoding='utf-8') as file:
@@ -314,7 +327,7 @@ with open('sample.txt', 'r', encoding='utf-8') as file:
 
 Dlaczego wynik wynosi `0`?
 
-Drugi read() ponownie odczytuje pusty strumień.
+Drugi `read()` ponownie odczytuje pusty strumień.
 
 ```python
 len('')  # 0
@@ -330,11 +343,11 @@ len(file)  # TypeError
 
 Plik jest strumieniem danych, a nie kolekcją przechowującą wszystkie elementy z dostępnym rozmiarem.
 
-Ważne: `readline()`, `readlines()` i `read()` wszystkie konsumują dane ze strumienia i przesuwają jego pozycję. Różnią się przede wszystkim formatem zwracanych danych i zakresem odczytu.
+**Ważne: `readline()`, `readlines()` i `read()` wszystkie konsumują dane ze strumienia i przesuwają jego pozycję. Różnią się przede wszystkim formatem zwracanych danych i zakresem odczytu.**
 
-13. Prawidłowe obliczanie liczby znaków
+## 13. Prawidłowe obliczanie liczby znaków
 
-Metoda 1 — najprostsza:
+### Metoda 1 — najprostsza:
 
 ```python
 with open('sample.txt', 'r', encoding='utf-8') as file:
@@ -343,7 +356,7 @@ with open('sample.txt', 'r', encoding='utf-8') as file:
 
 Zawartość zostaje odczytana raz, zapisana w zmiennej, a następnie mierzysz długość stringa.
 
-Metoda 2 — ponowny odczyt:
+### Metoda 2 — ponowny odczyt:
 
 ```python
 with open('sample.txt', 'r', encoding='utf-8') as file:
@@ -354,7 +367,7 @@ with open('sample.txt', 'r', encoding='utf-8') as file:
 
 `seek(0)` resetuje pozycję strumienia do początku.
 
-Metoda 3 — rozmiar pliku w bajtach:
+### Metoda 3 — rozmiar pliku w bajtach:
 
 ```python
 import os
@@ -362,9 +375,9 @@ import os
 print(os.path.getsize('sample.txt'))
 ```
 
-Uwaga: to zwraca liczbę bajtów, a nie znaków.
+**Uwaga: to zwraca liczbę bajtów, a nie znaków.**
 
-Ważne rozróżnienie
+### Ważne rozróżnienie
 
 | Operacja | Co mierzy? |
 |-|-|
@@ -387,7 +400,7 @@ Jeśli potrzebujesz wielokrotnie analizować odczytaną zawartość, zachowaj j�
 
 Jeśli pracujesz z dużymi plikami, rozważ przetwarzanie strumieniowe zamiast ładowania całości do pamięci.
 
-14. Operacja wstawiania tekstu.
+## 14. Operacja wstawiania tekstu.
 
 Ani `t`, ani inny tryb otwarcia pliku nie zapewnia operacji wstawiania tekstu.
 
@@ -397,9 +410,9 @@ Tryby `t` i `b` określają sposób obsługi danych:
 Nie określają sposobu wstawiania lub nadpisywania zawartości.
 
 Jeśli chcesz wstawić tekst w środku pliku, typowym rozwiązaniem jest:
-1. Odczytać zawartość.
-2. Zbudować nowy tekst z wstawionym fragmentem.
-3. Zapisać całość ponownie.
+- 1. Odczytać zawartość.
+- 2. Zbudować nowy tekst z wstawionym fragmentem.
+- 3. Zapisać całość ponownie.
 
 Przykład:
 
@@ -417,7 +430,7 @@ Dla oryginalnego Python otrzymasz: `PyXYZthon`
 
 To podejście ładuje cały plik do pamięci. Przy dużych plikach trzeba rozważyć inne rozwiązanie.
 
-15. Co odpowiada za nadpisywanie?
+## 15. Co odpowiada za nadpisywanie?
 
 | Element |	Odpowiedzialność |
 |-|-|
@@ -437,9 +450,9 @@ with open('sample.txt', 'r+', encoding='utf-8') as file:
     file.write('Ruby')
 ```
 
-Jeżeli plik zawierał Python, wynik będzie Rubyhon.
+Jeżeli plik zawierał `Python`, wynik będzie `Rubyhon`.
 
-16. Najważniejsze rozróżnienie: `a+`
+## 16. Najważniejsze rozróżnienie: `a+`
 
 | Operacja | Zachowanie |
 |-|-|
@@ -450,7 +463,7 @@ Jeżeli plik zawierał Python, wynik będzie Rubyhon.
 
 Istotna uwaga: **tryb append gwarantuje dopisywanie na końcu, nawet jeśli pozycja strumienia została zmieniona. To nie jest zwykłe nadpisywanie w aktualnej pozycji, jak w `r+`.**
 
-17. Czym jest buforowanie (buffering)?
+## 17. Czym jest buforowanie (buffering)?
 
 Wyobraź sobie zapis danych do pliku:
 
@@ -463,7 +476,7 @@ Można by oczekiwać, że każde wywołanie `write()` natychmiast przekaże dane
 
 W praktyce Python stosuje dodatkową warstwę: buffer (bufor).
 
-Schemat wygląda następująco:
+### Schemat wygląda następująco:
 
 ![buffering_map](_buffering_map.png)
 
@@ -471,7 +484,7 @@ Bufor jest tymczasowym obszarem pamięci, w którym Python gromadzi dane przed p
 
 Dlaczego Python stosuje buforowanie?
 
-Główny powód to wydajność.
+**Główny powód to wydajność.**
 
 Operacje wejścia/wyjścia (I/O) mają określony koszt. Przekazywanie każdej małej porcji danych osobno oznaczałoby więcej operacji komunikacji z systemem operacyjnym.
 
@@ -487,7 +500,6 @@ Bez buforowania mogłyby wystąpić trzy osobne operacje przekazania danych do s
 
 Z buforowaniem Python może zgromadzić dane:
 
-
 ```
 Buffer: ABC
 ```
@@ -496,7 +508,7 @@ i przekazać je dalej zbiorczo.
 
 To ogranicza liczbę operacji systemowych i może znacząco poprawić wydajność, szczególnie przy dużej liczbie małych zapisów.
 
-18. Czym jest `flush()`?
+## 18. Czym jest `flush()`?
 
 `flush()` wymusza opróżnienie bufora Pythona. -> `file.flush()`
 
@@ -511,12 +523,11 @@ Dlaczego ostatni punkt jest istotny?
 
 Ponieważ system operacyjny również może buforować dane. Samo przekazanie danych z bufora Pythona do systemu operacyjnego nie oznacza jeszcze, że zostały fizycznie zapisane na dysku.
 
-19. `flush()` vs `close()`?
+## 19. `flush()` vs `close()`?
 
 Zamknięcie pliku obejmuje również opróżnienie bufora.
 
 W uproszczeniu:
-
 
 ```
 file.close()
@@ -542,7 +553,7 @@ nie musisz ręcznie wywoływać `flush()`.
 
 Po opuszczeniu bloku with kontekst manager zamyka plik. W trakcie zamykania oczekujące dane są opróżniane z bufora.
 
-20. Kiedy ręczne `flush()` ma sens?
+## 20. Kiedy ręczne `flush()` ma sens?
 
 Przykładowo, gdy program zapisuje dane stopniowo, ale chce, żeby były przekazywane do systemu operacyjnego jeszcze przed zamknięciem pliku.
 
@@ -554,12 +565,12 @@ Może to być przydatne w przypadku:
 
 Nie jest to jednak metoda gwarantująca trwałość danych na fizycznym nośniku. Do tego istnieje między innymi `os.fsync()`.
 
-SUM-UP:
+### SUM-UP:
 - `write()` zapisuje dane do strumienia, który może korzystać z bufora.
 - `flush()` wymusza przekazanie oczekujących danych dalej.
 - `close()` zamyka strumień i wcześniej opróżnia bufor.
 
-21. Funkcja `open()` i buffering
+## 21. Funkcja `open()` i buffering
 
 Funkcja `open()` udostępnia parametr buffering:
 
@@ -589,4 +600,4 @@ with open('sample.txt', 'w', buffering=1, encoding='utf-8') as file:
 
 Pierwszy zapis nie zawiera nowej linii. Drugi ją zawiera, więc powoduje opróżnienie bufora.
 
-IMPORTANT: line buffering dotyczy przede wszystkim trybu tekstowego. Nie należy utożsamiać go z automatycznym opróżnianiem bufora po każdym `write()`.
+**IMPORTANT: line buffering dotyczy przede wszystkim trybu tekstowego. Nie należy utożsamiać go z automatycznym opróżnianiem bufora po każdym `write()`.**

@@ -1,8 +1,8 @@
-## Module 01 — Variables, Data Types & Operators
+# Module 01 — Variables, Data Types & Operators
 
 Cel: rozumieć podstawowe typy danych i operacje w Pythonie.
 
-Pierwsze zagadnienia:
+## Pierwsze zagadnienia:
   - int
   - float
   - str

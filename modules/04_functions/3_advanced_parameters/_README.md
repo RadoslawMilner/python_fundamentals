@@ -1,8 +1,8 @@
-## Module 04.3 — Functions: Advanced Parameters
+# Module 04.3 — Functions: Advanced Parameters
 
 Teraz rozszerzamy sposób przekazywania argumentów do funkcji. To ważny element Pythona, szczególnie przy projektowaniu API, bibliotek i komponentów wielokrotnego użytku.
 
-1. Positional Arguments
+## 1. Positional Arguments
 
 Argumenty przekazywane według kolejności parametrów.
 
@@ -13,9 +13,9 @@ def calculate(price, quantity):
 calculate(100, 3)
 ```
 
-100 trafia do price, a 3 do quantity.
+`100` trafia do `price`, a `3` do `quantity`.
 
-2. Keyword Arguments
+## 2. Keyword Arguments
 
 Argumenty przekazywane przez nazwę parametru.
 
@@ -31,7 +31,7 @@ Możesz też mieszać oba sposoby, ale argumenty pozycyjne muszą wystąpić prz
 calculate(100, quantity=3)
 ```
 
-3. Default Parameters
+## 3. Default Parameters
 
 Wartości domyślne:
 
@@ -40,7 +40,7 @@ def calculate(price, quantity=1):
     return price * quantity
 ```
 
-Możesz wywołać calculate(100) albo calculate(100, 5).
+Możesz wywołać `calculate(100)` albo `calculate(100, 5)`.
 
 Ważna pułapka: unikaj mutowalnych wartości domyślnych.
 
@@ -64,9 +64,7 @@ def add_item(item, items=None):
     return items
 ```
 
-Do tego problemu jeszcze wrócimy.
-
-4. *args — Variable Positional Arguments
+## 4. *args — Variable Positional Arguments
 
 Pozwala przyjąć dowolną liczbę argumentów pozycyjnych.
 
@@ -80,11 +78,11 @@ def calculate_sum(*args):
 calculate_sum(10, 20, 30)
 ```
 
-args jest tuple.
+`args` jest tuple.
 
-Nazwa args jest konwencją. Gwiazdka * ma znaczenie składniowe.
+Nazwa `args` jest konwencją. Gwiazdka `*` ma znaczenie składniowe.
 
-5. **kwargs — Variable Keyword Arguments
+## 5. **kwargs — Variable Keyword Arguments
 
 Pozwala przyjąć dowolną liczbę argumentów nazwanych.
 
@@ -95,11 +93,11 @@ def create_user(**kwargs):
 create_user(name="Alex", age=30, active=True)
 ```
 
-kwargs jest dictionary.
+`kwargs` jest dictionary.
 
-Ponownie: nazwa jest konwencją, a ** jest elementem składni.
+Ponownie: nazwa jest konwencją, a `**` jest elementem składni.
 
-6. Keyword-only Arguments
+## 6. Keyword-only Arguments
 
 Możesz wymusić przekazywanie wybranych parametrów przez nazwę.
 
@@ -120,4 +118,4 @@ Niepoprawnie:
 create_user("Alex", False)
 ```
 
-Separator * oznacza, że parametry występujące po nim muszą być keyword-only.
+Separator `*` oznacza, że parametry występujące po nim muszą być keyword-only.

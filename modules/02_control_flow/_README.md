@@ -1,8 +1,8 @@
-## Module 02 — Control Flow
+# Module 02 — Control Flow
 
 Teraz zaczniemy wykorzystywać warunki do sterowania przebiegiem programu.
 
-Poznamy:
+## Poznamy:
   - if
   - elif
   - else
@@ -12,7 +12,7 @@ Poznamy:
   - not
   - truthy / falsy values
   
-Szczególnie ostatni punkt jest ważny w Pythonie.
+#### Szczególnie ostatni punkt jest ważny w Pythonie.
 
 Przykładowo:
 ```python

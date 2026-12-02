@@ -1,4 +1,4 @@
-## Module 08.2 — Context Managers: Managing multiple resources
+# Module 08.2 — Context Managers: Managing multiple resources
 
 Przechodzimy do kolejnego zagadnienia: zarządzania wieloma zasobami.
 
@@ -11,15 +11,15 @@ with Connection() as connection:
 
 W rzeczywistych systemach często potrzebujemy kilku zasobów jednocześnie.
 
-Przykładowo Financial Data Platform może korzystać z:
+### Przykładowo Financial Data Platform może korzystać z:
 
 - połączenia z PostgreSQL;
 - pliku z danymi wejściowymi;
 - połączenia HTTP z API.
 
-Każdy z tych zasobów ma własny lifecycle.
+#### Każdy z tych zasobów ma własny lifecycle.
 
-1. Problem — nested context managers
+## 1. Problem — nested context managers
 
 Rozważmy dwie klasy:
 
@@ -48,39 +48,31 @@ Możemy używać ich zagnieżdżając instrukcje / nested `with`:
 with Database() as db:
     with APIConnection() as api:
         print("Fetching exchange rates")
+
+# Opening database
+# Connecting to API
+# Fetching exchange rates
+# Disconnecting from API
+# Closing database
 ```
 
-Output:
-
-```
-Opening database
-Connecting to API
-Fetching exchange rates
-Disconnecting from API
-Closing database
-```
-
-Ważna zasada: LIFO
+**Ważna zasada: LIFO**
 
 Zasoby są zwalniane w odwrotnej kolejności do kolejności ich pozyskiwania.
 
-LIFO = Last In, First Out.
+**LIFO = Last In, First Out.**
 
-Lifecycle
-
+### Lifecycle
   1. Acquire Database -> Pierwszy otwarty zasób
-
   2. Acquire API -> Drugi otwarty zasób
-
   3. Release API -> Pierwszy zamknięty zasób
-
   4. Release Database -> Ostatni zamknięty zasób
 
 Dlaczego?
 
 Ponieważ drugi zasób może zależeć od pierwszego. Zamknięcie zasobów w odwrotnej kolejności pozwala zachować poprawny lifecycle.
 
-2. `contextlib.ExitStack`
+## 2. `contextlib.ExitStack`
 
 Python oferuje narzędzie, które upraszcza zarządzanie wieloma context managerami:
 
@@ -98,11 +90,11 @@ with ExitStack() as stack:
     print("Fetching exchange rates")
 ```
 
-Output będzie taki sam jak przy zagnieżdżonych `with`.
+#### Output będzie taki sam jak przy zagnieżdżonych `with`.
 
 `ExitStack` pozwala dynamicznie dodawać context managery do jednego kontekstu.
 
-Jego główne zastosowania:
+### Jego główne zastosowania:
 - liczba zasobów nie jest znana z góry;
 - zasoby są dodawane warunkowo;
 - zarządzamy wieloma zasobami w jednym miejscu;
@@ -110,7 +102,7 @@ Jego główne zastosowania:
 
 Nie musimy jeszcze znać wszystkich metod `ExitStack`. Na razie skupiamy się na lifecycle.
 
-3. Dlaczego LIFO?
+## 3. Dlaczego LIFO?
 
 To klasyczny mechanizm stosu:
 - push — dodawanie zasobu;
@@ -130,9 +122,9 @@ Nie możemy bezpiecznie zamknąć Database, kiedy Transaction i Cursor nadal kor
 
 LIFO naturalnie wspiera taki model zależności.
 
-4. Exceptions i ExitStack
+## 4. Exceptions i ExitStack
 
-Dobrze zauważyłeś, że callbacki mogą wykonywać operacje związane z obsługą wyjątków.
+Callbacki mogą wykonywać operacje związane z obsługą wyjątków.
 
 ExitStack nie jest jednak wyłącznie mechanizmem sprzątania.
 
@@ -144,7 +136,7 @@ Kolejne metody `__exit__()` mogą:
 
 To zachowuje semantykę zagnieżdżonych instrukcji `with`.
 
-5. Czy można używać ExitStack dla jednego zasobu?
+## 5. Czy można używać ExitStack dla jednego zasobu?
 
 Tak.
 
@@ -173,13 +165,11 @@ Dlaczego?
 | Warunkowe dodawanie zasobów	| Mniej wygodny |	Bardzo dobry |
 | Czytelność	| Prosta struktura	| Elastyczne zarządzanie |
 
-Nie chodzi przede wszystkim o wydajność.
+Nie chodzi przede wszystkim o wydajność. -> Chodzi o odpowiedni poziom abstrakcji.
 
-Chodzi o odpowiedni poziom abstrakcji.
+**Zasada projektowa: nie używamy bardziej rozbudowanego narzędzia, jeżeli prostsza konstrukcja rozwiązuje problem równie dobrze.**
 
-Zasada projektowa: nie używamy bardziej rozbudowanego narzędzia, jeżeli prostsza konstrukcja rozwiązuje problem równie dobrze.
-
-6. Dwa poziomy zarządzania
+## 6. Dwa poziomy zarządzania
 
 Mamy:
 - `ExitStack.__exit__()` — zarządza całym stosem zasobów.
@@ -196,15 +186,18 @@ with ExitStack() as stack:
 
 Załóżmy, że `bank.__enter__()` zgłasza wyjątek.
 
-  Execution flow
-  1. `Database.enter()` -> Success -> `Database.__exit__()` zostaje zarejestrowane w ExitStack.
-  2. `APIConnection.enter()` -> Success -> `APIConnection.__exit__()` zostaje zarejestrowane w ExitStack.
-  3. `DataSource.enter()` -> ConnectionError -> `DataSource.__exit__()` nie zostaje zarejestrowane.
-  4. `ExitStack.exit()` -> Executed -> Python opuszcza zewnętrzny blok with i wywołuje `ExitStack.__exit__()`.
-  5. `APIConnection.exit()` -> Zwalnia zasób.
-  6. `Database.exit()` -> Zwalnia zasób.
+### Execution flow
 
- Kluczowe rozróżnienie
+| Akcja | Status | Efekt |
+|-|-|-|
+| `Database.enter()` | Success | `Database.__exit__()` zostaje zarejestrowane w ExitStack |
+| `APIConnection.enter()` | Success | `APIConnection.__exit__()` zostaje zarejestrowane w ExitStack |
+| `DataSource.enter()` | ConnectionError | `DataSource.__exit__()` nie zostaje zarejestrowane |
+| `ExitStack.exit()` | Executed | Python opuszcza zewnętrzny blok with i wywołuje `ExitStack.__exit__()` |
+| `APIConnection.exit()` | Zwalnia zasób |
+| `Database.exit()` | Zwalnia zasób |
+
+### Kluczowe rozróżnienie
  
 | Metoda | Czy zostanie wykonana? |
 | - | - |
@@ -217,8 +210,10 @@ Ponieważ `ExitStack.__exit__()` jest już częścią zewnętrznego bloku with. 
 
 Natomiast `DataSource.__exit__()` nie zostało zarejestrowane, ponieważ `DataSource.__enter__()` zakończyło się wyjątkiem.
 
-Zapamiętaj: `ExitStack` zarządza własnym lifecycle niezależnie od powodzenia inicjalizacji każdego kolejnego zasobu.
+**Zapamiętaj: `ExitStack` zarządza własnym lifecycle niezależnie od powodzenia inicjalizacji każdego kolejnego zasobu.**
 
 To właśnie jest mechanizm zapewniający bezpieczeństwo wcześniej pozyskanych zasobów.
 
-**Najważniejszy wniosek z Exercise 118:** ExitStack gwarantuje próbę wykonania wszystkich zarejestrowanych operacji cleanup. Błąd podczas jednej operacji cleanup nie blokuje pozostałych. To istotna właściwość przy zarządzaniu wieloma zasobami.
+### Najważniejszy wniosek z Exercise 118:
+
+ExitStack gwarantuje próbę wykonania wszystkich zarejestrowanych operacji cleanup. Błąd podczas jednej operacji cleanup nie blokuje pozostałych. To istotna właściwość przy zarządzaniu wieloma zasobami.

@@ -1,10 +1,10 @@
-## Module 03.2 — Loops: while
+# Module 03.2 — Loops: while
 
-Do tej pory używaliśmy for, kiedy mieliśmy kolekcję lub określony zakres iteracji.
+Do tej pory używaliśmy `for`, kiedy mieliśmy kolekcję lub określony zakres iteracji.
 
-while działa trochę inaczej: wykonuje kod tak długo, jak długo warunek jest prawdziwy.
+`while` działa trochę inaczej: wykonuje kod tak długo, jak długo warunek jest prawdziwy.
 
-1. Teoria. Podstawowa konstrukcja
+## 1. Teoria. Podstawowa konstrukcja
 
 ```python
 counter = 0
@@ -26,13 +26,12 @@ Przebieg:
 | Koniec | 5 | False
 
 Ważne: musisz zadbać o zmianę stanu, która ostatecznie zakończy pętlę. W przeciwnym razie powstanie infinite loop.
-break i continue
 
-Działają identycznie jak w for.
-- break — kończy pętlę.
-- continue — przechodzi do kolejnej iteracji, ponownie sprawdzając warunek.
+`break` i `continue` działają identycznie jak w `for`.
+- `break` — kończy pętlę.
+- `continue` — przechodzi do kolejnej iteracji, ponownie sprawdzając warunek.
 
-while vs for
+## 2. `while` vs `for`:
 
 | for | while |
 | - | - |
@@ -40,11 +39,11 @@ while vs for
 | Dobrze sprawdza się przy znanej liczbie elementów	| Dobrze sprawdza się przy nieznanej liczbie iteracji
 | Automatycznie przechodzi do kolejnego elementu | Sam zarządzasz zmianą stanu
 
-2. for ... else i while ... else
+## 3. `for ... else` i `while ... else`
 
-Python ma ciekawą konstrukcję: else po pętli.
+Python ma ciekawą konstrukcję: `else` po pętli.
 
-Wykonuje się ona, kiedy pętla zakończy się normalnie, czyli bez break.
+Wykonuje się ona, kiedy pętla zakończy się normalnie, czyli bez `break`.
 
 ```python
 for number in [1, 2, 3]:
@@ -52,6 +51,6 @@ for number in [1, 2, 3]:
 else:
     print("Loop completed")
 ```
-Jeżeli dodasz break, blok else nie zostanie wykonany.
+Jeżeli dodasz `break`, blok `else` nie zostanie wykonany.
 
 To szczególnie przydatne przy wyszukiwaniu elementów.

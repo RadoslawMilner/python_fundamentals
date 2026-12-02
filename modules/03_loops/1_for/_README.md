@@ -1,8 +1,8 @@
-## Module 03.1 — Loops: for
+# Module 03.1 — Loops: for
 
 Cel: nauczyć się iterować po kolekcjach i wykonywać operacje na każdym elemencie. To jeden z najważniejszych fundamentów dalszej pracy z Pythonem, szczególnie przy przetwarzaniu danych.
 
-1. Teoria
+## Teoria
 
 for — iterowanie po kolekcji
 
@@ -30,11 +30,15 @@ range() — generowanie sekwencji liczb
 ```python
 for i in range(5):
     print(i)
+
+# 0
+# 1
+# 2
+# 3
+# 4
 ```
 
-Wynik: 0, 1, 2, 3, 4.
-
-Ważne właściwości:
+#### Ważne właściwości:
   - range(5) — od 0 do 4.
   - range(2, 6) — od 2 do 5.
   - range(0, 10, 2) — 0, 2, 4, 6, 8.
@@ -67,6 +71,9 @@ for number in range(5):
     if number == 2:
         continue
     print(number)
-```
 
-Wynik: 0, 1, 3, 4.
+# 0
+# 1
+# 3
+# 4
+```
