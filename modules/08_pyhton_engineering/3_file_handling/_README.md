@@ -582,10 +582,10 @@ W trybie tekstowym i binarnym jego zachowanie jest nieco inne.
 
 | Wartość | Tryb |Znaczenie |
 |-|-|-|
-| -1 | Oba | Domyślne buforowanie systemowe |
-| 0	| Tylko tryb binarny | Wyłączenie buforowania
-| 1	| Tylko tryb tekstowy | Line buffering |
-| większa od 1 | Oba | Bufor o określonym rozmiarze w bajtach |
+| `-1` | Oba | Domyślne buforowanie systemowe |
+| `0`	| Tylko tryb binarny | Wyłączenie buforowania
+| `1`	| Tylko tryb tekstowy | Line buffering |
+| większa od `1` | Oba | Bufor o określonym rozmiarze w bajtach |
 
 Line buffering oznacza, że bufor jest opróżniany po napotkaniu znaku nowej linii podczas zapisu.
 
@@ -601,3 +601,9 @@ with open('sample.txt', 'w', buffering=1, encoding='utf-8') as file:
 Pierwszy zapis nie zawiera nowej linii. Drugi ją zawiera, więc powoduje opróżnienie bufora.
 
 **IMPORTANT: line buffering dotyczy przede wszystkim trybu tekstowego. Nie należy utożsamiać go z automatycznym opróżnianiem bufora po każdym `write()`.**
+
+## 22. Dlaczego tryb binarny przyjmuje bytes, a nie str?
+
+Ponieważ te typy reprezentują różne rzeczy.
+
+`str` reprezentuje tekst, czyli ciąg znaków `Unicode`.
