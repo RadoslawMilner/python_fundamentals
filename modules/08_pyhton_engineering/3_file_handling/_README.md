@@ -813,3 +813,128 @@ print(original == decoded)
 Po pominięciu znaku nie ma już możliwości jego odtworzenia z otrzymanych bajtów.
 
 W praktyce przy przechowywaniu danych tekstowych UTF-8 z `errors='strict'` jest zazwyczaj właściwym wyborem. Nie maskuje problemów z kodowaniem przez ciche usuwanie lub zastępowanie znaków.
+
+## 24. `pathlib.Path`: working with file paths
+
+Do tej pory pracowaliśmy z nazwami plików przekazywanymi bezpośrednio do `open()`.
+
+Python udostępnia również `pathlib`, czyli bibliotekę do obiektowej obsługi ścieżek.
+
+Najważniejszy element: `Path`.
+
+```python
+from pathlib import Path
+
+path = Path('data/sample.txt')
+
+print(path.name)
+print(path.stem)
+print(path.suffix)
+print(path.parent)
+print(path.is_absolute())
+```
+
+### 24.1 Nowe pojęcia:
+
+| Atrybut |	Znaczenie |
+|-|-|
+| `.name` |	Nazwa pliku wraz z rozszerzeniem |
+| `.stem` |	Nazwa bez rozszerzenia |
+| `.suffix` |	Rozszerzenie |
+| `.parent` |	Katalog nadrzędny |
+| `.is_absolute ()` |	Czy ścieżka jest absolutna |
+
+### 24.2 Czy `Path()` sprawdza istnienie pliku?
+
+Nie. **To ważne rozróżnienie.**
+
+```python
+path = Path('data/sample.txt')
+```
+
+Tworzy obiekt reprezentujący ścieżkę. Nie otwiera pliku, nie odczytuje go i nie sprawdza, czy istnieje.
+
+Możesz utworzyć obiekt `Path` nawet dla:
+- nieistniejącego pliku;
+- nieistniejącego katalogu;
+- ścieżki, do której nie masz uprawnień;
+- ścieżki, która dopiero ma zostać utworzona.
+
+Do sprawdzania istnienia służy:
+
+```python
+path.exists()
+```
+
+A bardziej szczegółowo:
+
+```python
+path.is_file()
+path.is_dir()
+```
+
+Dokumentacja: [pathlib — Pure paths and concrete paths](https://docs.python.org/3/library/pathlib.html)
+
+### 24.3 Ważne rozróżnienie: `PurePath` vs `Path`
+
+pathlib ma dwie istotne kategorie:
+
+| Klasa |	Odpowiedzialność |
+|-|-|
+| `PurePath` |	Operacje na strukturze ścieżki, bez dostępu do filesystemu |
+| `Path` |	Operacje na ścieżce oraz dostęp do filesystemu |
+
+`Path` dziedziczy możliwości `PurePath`,
+
+Ale dodaje operacje takie jak:
+- `exists()`,
+- `is_file()`,
+- `mkdir()`,
+- `unlink()`,
+- czy `read_text()`.
+
+#### Wazne: `is_file()` sprawdza rzeczywisty typ wpisu w filesystemie, a nie rozszerzenie.
+
+Przykładowo:
+```python
+Path('data/report.txt').is_file()
+```
+
+Może zwrócić `False`, jeżeli `report.txt` jest katalogiem.
+
+Analogicznie plik bez rozszerzenia może zwrócić `True`.
+
+### 24.4. A co z `Path.stat()`?
+
+`stat()` pobiera metadane wpisu filesystemu, m.in.:
+- `st_mode` — typ i uprawnienia;
+- `st_size` — rozmiar;
+- `st_mtime` — czas ostatniej modyfikacji;
+- `st_ctime` — czas zmiany metadanych (znaczenie zależy od systemu).
+
+Przykład:
+
+```python
+metadata = path.stat()print(metadata.st_size)print(metadata.st_mtime)
+```
+
+Można też sprawdzić typ wpisu przez `stat.S_ISREG()` i `stat.S_ISDIR()`.
+
+Ale `stat()` nie jest po prostu zalecanym zamiennikiem `is_file()`. To API do bardziej szczegółowego odczytu metadanych.
+
+#### Najważniejsze rozróżnienie:
+
+| Operacja | Kontakt z filesystemem? |
+|-|-|
+| `Path('data/file.txt')`	| Nie |
+| `path.name`	| Nie |
+| `path.suffix`	| Nie |
+| `path.parent`	| Nie |
+| `path.exists()`	| Tak |
+| `path.is_file()`	| Tak |
+| `path.is_dir()`	| Tak |
+| `path.stat()`	| Tak |
+
+To jest granica między reprezentacją ścieżki a operacjami na rzeczywistym filesystemie.
+
+Warto zapamiętać, że `Path` nie wykonuje automatycznie operacji I/O, ale udostępnia metody, które takie operacje wykonują.

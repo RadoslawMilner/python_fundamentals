@@ -666,3 +666,39 @@ print(content)
 
 # 3. Czy plik zostanie zamknięty mimo wyjątku?
 # Tak. Wyjątek propaguje się poza blok with, ale zanim to nastąpi, Python wywołuje __exit__() context managera. W przypadku pliku powoduje to jego zamknięcie.
+
+# Exercise 147 — pathlib.Path: working with file paths
+from pathlib import Path
+
+path = Path('data/sample.txt')
+
+# predicted for:
+print(path.name) # sample.txt
+print(path.stem) # sample
+print(path.suffix) # .txt
+print(path.parent) # data
+print(path.is_absolute()) # False
+
+# Exercise 148 — Checking filesystem entries
+
+# Załóżmy następującą strukturę:
+# project/
+# ├── data/
+# │   └── sample.txt
+# └── README.md
+
+# Uruchamiamy kod z katalogu project/. Wiec zakladamy ze plik istnieje.
+from pathlib import Path
+
+path = Path('data/sample.txt')
+
+# Predicted output for:
+print(path.exists()) # True
+print(path.is_file()) # True
+print(path.is_dir()) # False
+
+# 1. Co zwróci path.exists(), jeśli ścieżka wskazuje na istniejący katalog zamiast pliku?
+# True
+
+# 2. Czy path.is_file() sprawdza rozszerzenie .txt, czy rzeczywisty typ wpisu w filesystemie?
+# sprawdza rzeczywisty typ wpisu w filesystemie
