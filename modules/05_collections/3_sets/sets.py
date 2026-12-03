@@ -1,6 +1,6 @@
 # Module 05.3 — Collections: Sets
 
-# Exercise 49 - Set Basics
+## EXERCISE 49 - Set Basics
 numbers = {1, 2, 3, 3, 4, 4, 5}
 numbers
 # {1, 2, 3, 4, 5}
@@ -19,7 +19,7 @@ numbers
 8 in numbers
 # True
 
-# Exercise 50 - Set Operations
+## EXERCISE 50 - Set Operations
 a = {1, 2, 3, 4, 5}
 b = {4, 5, 6, 7, 8}
 # Union - set sum
@@ -38,7 +38,7 @@ a ^ b
 # {1, 2, 3, 6, 7, 8}
 # Question: Symetric Difference is the opposite to Intersection?
 
-# Exercise 51 - Remove Duplicates with Set
+## EXERCISE 51 - Remove Duplicates with Set
 numbers = []
 seen = set()
 new_list = []
@@ -74,7 +74,7 @@ set(1)
 set([1])
 # {1}
 
-# Exercise 52 - Common Elements
+## EXERCISE 52 - Common Elements
 users_a = {'alex', 'john', 'maria', 'kate'}
 users_b = {'john', 'maria', 'peter', 'sarah'}
 # first - its an intersection
@@ -84,7 +84,7 @@ users_a & users_b
 users_a - users_b
 # {'alex', 'kate'}
 
-# Exercise 53 - set reinforcement of knowledge
+## EXERCISE 53 - set reinforcement of knowledge
 numbers = [1, 2, 3, 2, 4, 1, 5, 3, 6]
 def unique_values(numbers):
     return set(numbers)

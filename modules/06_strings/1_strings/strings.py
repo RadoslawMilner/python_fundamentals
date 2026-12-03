@@ -1,6 +1,6 @@
 # Module 06.1 - Strings
 
-# Exercise 63 - Indexing & Slicing
+## EXERCISE 63 - Indexing & Slicing
 text = "DataEngineering"
 # 63.1
 text[0]
@@ -24,7 +24,7 @@ text[::-1]
 text[::2]
 # 'DtEgneig'
 
-# Exercise 64 - Immutability
+## EXERCISE 64 - Immutability
 # 64.1
 text = "python"
 text[0].upper()
@@ -93,7 +93,7 @@ for char in text_with_spaces:
 new_string2
 # 'programming'
 
-# Exercise 66 - Membership & String Methods
+## EXERCISE 66 - Membership & String Methods
 text = "Data Engineering with Python"
 # 66.1
 "Python" in text
@@ -122,7 +122,7 @@ text.count('a')
 # False
 # strings 'p' and 'P' are different values
 
-# Exercise 67 - String Parsing
+## EXERCISE 67 - String Parsing
 # nearly case from real life. great!
 record = "name=Alex;age=32;city=Warsaw;role=Engineer"
 # first approach:

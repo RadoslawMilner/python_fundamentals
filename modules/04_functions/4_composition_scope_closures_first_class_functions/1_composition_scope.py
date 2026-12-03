@@ -1,6 +1,6 @@
 # Module 04.4 - Functions: Composition & Scope
 
-# Exercise 33 - Function Composition
+## EXERCISE 33 - Function Composition
 def calculate_subtotal(price, quantity):
     return price * quantity
 
@@ -28,7 +28,7 @@ def calculate_order(price, quantity, discount, shipping):
 calculate_order(100, 3, 0.1, 15)
 # 285.0
 
-# Exercise 34 - Early Return
+## EXERCISE 34 - Early Return
 def validate_user(username, password, is_active):
     if not username or not isinstance(username, str) or not username.strip():
         return "Missing username"
@@ -55,7 +55,7 @@ validate_user('name','123',None)
 validate_user('name','123',True)
 # 'Valid user'
 
-# Exercise 35 - Type Hints
+## EXERCISE 35 - Type Hints
 def calculate_total(price: float,quantity: int) -> float | None:
     return price * quantity
 
@@ -77,7 +77,7 @@ calculate_total('string', 'niewime3')
 #            ~~~~~~^~~~~~~~~~
 # TypeError: can't multiply sequence by non-int of type 'str'
 
-# Exercise 36 - Docstrings
+## EXERCISE 36 - Docstrings
 def calculate_average(numbers: list[int | float]) -> float:
     """Calculate average
 

@@ -1,6 +1,6 @@
 # Module 05.2 — Collections: Tuples
 
-# Exercise 46 - Tuple Basics
+## EXERCISE 46 - Tuple Basics
 person = ("Alex", 30, "Warsaw", "Developer")
 person[0]
 # 'Alex'
@@ -17,7 +17,7 @@ person[1] = 60
 #     ~~~~~~^^^
 # TypeError: 'tuple' object does not support item assignment
 
-# Exercise 47 - Tuple Unpacking
+## EXERCISE 47 - Tuple Unpacking
 coordinates = (52.2297, 21.0122)
 latitude, longitude = coordinates
 print(latitude)
@@ -29,7 +29,7 @@ name, age, city = person
 print(name, age, city)
 # Alex 30 Warsaw
 
-# Exercise 48 - Returning Multiple Values
+## EXERCISE 48 - Returning Multiple Values
 # first approach
 def calculate_stats(numbers):
     def calculate_smallest():

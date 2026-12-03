@@ -1,19 +1,19 @@
 # Module 04.2 - Functions — Parameters, Arguments & Scope
 
-# Exercise 21 - Keyword Arguments
+## EXERCISE 21 - Keyword Arguments
 def calculate_order(price, quantity, shipping_cost):
     return price * quantity + shipping_cost
 
 print(calculate_order(shipping_cost=10, price=100, quantity=2))  # Output: 210
 
-# Exercise 22 - Default Parameters
+## EXERCISE 22 - Default Parameters
 def calculate_order(price, quantity, shipping_cost=15):
     return price * quantity + shipping_cost
 
 print(calculate_order(10, 2))      # Output: 35
 print(calculate_order(10, 2, 20))  # Output: 40
 
-# Exercise 23 - Local Scope (Code Analysis)
+## EXERCISE 23 - Local Scope (Code Analysis)
 x = 100
 def calculate():
     x = 50
@@ -35,7 +35,7 @@ print(numbers) # Output: [1, 2, 3, 4]
 # zatem lista moze zostac poddana zmianie. ponadto, z dokumentacji czytam ze lista jest sekwencja. ponadto z dokumentacji rozumiem, ze jest mutable.
 # nie, funkcja nie uzyla return. ta funkcja mutuje obiekt. nic nie zwraca.
 
-# Exercise 25 - Reassignment
+## EXERCISE 25 - Reassignment
 numbers = [1, 2, 3]
 def modify(collection):
     collection = [10, 20, 30]
@@ -44,7 +44,7 @@ modify(numbers)
 print(numbers) # Output: [1, 2, 3]
 # Because numbers is the global scope variable. The collection is the local scope in the function. It does not change the numbers object.
 
-# Exercise 26 - Mutation
+## EXERCISE 26 - Mutation
 numbers = [1, 2, 3]
 def modify(collection):
     collection.append(4)
@@ -55,7 +55,7 @@ print(numbers) # Output: [1, 2, 3, 4, 5]
 # mutation is in place change. it modifies shared object. both the caller: modify(numbers) and the function itself point to the same identity. then, these changes persists outside function.
 # reassignment is a local binding. for example: collection = [ detach the local param from the original object. the callers variable remains without any change. because this rebinding is local to the function's space.
 
-# Exercise 27 - Return vs Mutation
+## EXERCISE 27 - Return vs Mutation
 numbers = [1, 2, 3]
 def add_number_mutate(numbers, number):
     numbers.append(number)

@@ -1,6 +1,6 @@
 # Module 04.3 - Functions: Advanced Parameters
 
-# Exercise 28 - Variable Arguments (*args)
+## EXERCISE 28 - Variable Arguments (*args)
 def calculate_average(*args):
     if args:
         result = 0
@@ -20,7 +20,7 @@ calculate_average()
 # >>>
 # Podejście	Zachowanie - return None	Brak wyniku. Poniewaz dane moga byc puste dla sredniej. Moga tez byc ujemne. Natomiast nie jest to taki sam cel jak dla znalezienia najwiekszej, gdzie wtedy konieczne sa dane.
 
-# Exercise 29 - Keyword Arguments (**kwargs)
+## EXERCISE 29 - Keyword Arguments (**kwargs)
 def describe_person(**kwargs):
     for key, value in kwargs.items():
         print(key, value)
@@ -30,7 +30,7 @@ describe_person(name="Alex", age=30, city="Warsaw")
 # age 30
 # city Warsaw
 
-# Exercise 30 - Combing Parameters
+## EXERCISE 30 - Combing Parameters
 def create_product(name, price, quantity=1, **kwargs):
     return dict(
         name = name,
@@ -43,7 +43,7 @@ def create_product(name, price, quantity=1, **kwargs):
 create_product("Laptop", 4500, 2, category="Electronics", brand="Lenovo")
 # {'name': 'Laptop', 'price': 4500, 'quantity': 2, 'order_value': 9000, 'extra_info': {'category': 'Electronics', 'brand': 'Lenovo'}}
 
-# Exercise 31 - Keyword-only Arguments
+## EXERCISE 31 - Keyword-only Arguments
 def calculate_shipping(weight, *, express=False, insurance=False):
     # weight does not influence anything in assuptions
     base_cost = 15
@@ -63,7 +63,7 @@ calculate_shipping(10, express=False, insurance=True)
 calculate_shipping(10, express=True, insurance=True)
 # 45
 
-# Exercise 32 - Mutable Default Argument
+## EXERCISE 32 - Mutable Default Argument
 def add_item(item, items=[]):
     items.append(item)
     return items

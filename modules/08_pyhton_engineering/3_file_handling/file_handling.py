@@ -1,6 +1,6 @@
 # Module 08.3 — File Handling
 
-# Exercise 121 — File lifecycle
+## EXERCISE 121 — File lifecycle
 with open("sample.txt", "w", encoding="utf-8") as file:
     print(file.closed)
     file.write("Hello Python")
@@ -24,7 +24,7 @@ print(type(file))   # <class '_io.TextIOWrapper'>
 # 4. Czy istnienie zmiennej file oznacza, że plik pozostaje otwarty?
 # nie
 
-# Exercise 122 — File modes
+## EXERCISE 122 — File modes
 open("sample.txt", "r")
 # operacja sie powiedzie poniewaz plik juz istnieje.
 
@@ -39,7 +39,7 @@ open("sample.txt", "x")
 
 # IMPORTANT !!! FileExistsError nie wynika z użycia with. Wystąpi już podczas wywołania open().
 
-# Exercise 123 — Read operations
+## EXERCISE 123 — Read operations
 # Załóżmy, że plik zawiera:
 'Python\nRuby\nJava\n'
 # czytane:
@@ -65,7 +65,7 @@ with open("sample.txt", "r", encoding="utf-8") as file:
 #
 # ['Ruby\n', 'Java\n']
 
-# Exercise 124 — seek() and tell()
+## EXERCISE 124 — seek() and tell()
 # predicted output:
 # 124.1 - tell()
 with open("sample.txt", "r", encoding="utf-8") as file:
@@ -86,7 +86,7 @@ with open("sample.txt", "r", encoding="utf-8") as file:
 
 # Remember: seek() does not shift BY x characters. This moves the cursor to position x among the characters. And returns that new positon
 
-# Exercise 125 — Iterating over files
+## EXERCISE 125 — Iterating over files
 with open("sample.txt", "r", encoding="utf-8") as file:
     for line in file:
         print(line)
@@ -97,7 +97,7 @@ with open("sample.txt", "r", encoding="utf-8") as file:
 # Druga pętla odczyta dane ponownie?	Nie
 # Jak rozpocząć ponownie?	file.seek(0)
 
-# Exercise 126 — read() vs readlines() vs iteration - konsekwencje wyboru metody.
+## EXERCISE 126 — read() vs readlines() vs iteration - konsekwencje wyboru metody.
 # Jest sobie plik zawierający 10 GB danych tekstowych.
 # Które rozwiązanie wybierzesz i dlaczego?
 
@@ -118,7 +118,7 @@ with open("large.txt", "r", encoding="utf-8") as file:
 
 # Jeszcze jedna istotna rzecz: jeżeli process(line) przechowuje wszystkie linie w innej liście, to tracisz korzyść pamięciową iteracji.
 
-# Exercise 127 — readline() i puste linie
+## EXERCISE 127 — readline() i puste linie
 # Plik sample.txt:
 """
 Python
@@ -152,7 +152,7 @@ with open("sample.txt", "r", encoding="utf-8") as file:
 "\n"
 # Zwykły print() nie pozwala łatwo dostrzec tej różnicy. repr() ją ujawnia.
 
-# Exercise 128 — strip(), rstrip() i splitlines()
+## EXERCISE 128 — strip(), rstrip() i splitlines()
 line = "  Python\n"
 
 print(repr(line.strip()))
@@ -169,7 +169,7 @@ print(line.splitlines())
 # strip usuwa z przodu i na koncu stringa whitespace.
 # rstrip usuwa na koncu stringa whitespace.
 
-# Exercise 129 — strip(chars)
+## EXERCISE 129 — strip(chars)
 value = "www.example.com"
 
 print(value.strip("w.com"))
@@ -181,7 +181,7 @@ print(value.rstrip(".com"))
 # .example.com
 # www.example 
 
-# Exercise 130 — write()
+## EXERCISE 130 — write()
 with open("sample.txt", "w", encoding="utf-8") as file:
     result = file.write("Python")
 
@@ -210,7 +210,7 @@ print(file.tell())  # 6
 # - seek() — zmienia pozycję strumienia.
 # W trybie tekstowym tell() zwraca pozycję strumienia, która nie zawsze jest zwykłym indeksem znakowym ani offsetem bajtowym.
 
-# Exercise 131 — writelines()
+## EXERCISE 131 — writelines()
 lines = ["Python", "Ruby", "Java"]
 
 with open("sample.txt", "w", encoding="utf-8") as file:
@@ -232,7 +232,7 @@ with open("sample.txt", "r", encoding="utf-8") as file:
 # 3. Jak będzie wyglądała zawartość pliku?
 # PythonRubyJava
 
-# Exercise 132 — write() vs writelines() + newline handling
+## EXERCISE 132 — write() vs writelines() + newline handling
 lines = ['Python', 'Ruby', 'Java']
 
 with open('sample.txt', 'w',  encoding='utf-8') as file:
@@ -252,7 +252,7 @@ with open('sample.txt', 'r', encoding='utf-8') as file:
 # 3. Ile wyniesie len() zapisanego tekstu?
 # 16
 
-# Exercise 133 — read(size) and cursor position
+## EXERCISE 133 — read(size) and cursor position
 # Załóżmy, że sample.txt zawiera:
 # Python
 # Ruby
@@ -286,7 +286,7 @@ with open('sample.txt', 'r', encoding='utf-8') as file:
 # 4. Co zwróci file.tell()?
 # 16
 
-# Exercise 134 — readline() vs readlines()
+## EXERCISE 134 — readline() vs readlines()
 # same file
 
 with open('sample.txt', 'r', encoding='utf-8') as file:
@@ -315,7 +315,7 @@ with open('sample.txt', 'r', encoding='utf-8') as file:
 # 5. Jaka będzie pozycja kursora po wykonaniu wszystkich operacji?
 # 16. readlines() odczytuje wszystkie pozostałe linie aż do EOF. W konsekwencji przesuwa kursor na koniec pliku
 
-# Exercise 135 — seek() with partial reads
+## EXERCISE 135 — seek() with partial reads
 # same file
 
 with open('sample.txt', 'r', encoding='utf-8') as file:
@@ -352,7 +352,7 @@ with open('sample.txt', 'r', encoding='utf-8') as file:
 # 3. Dlaczego position_2 nie wynosi 6, skoro second zawiera tylko sześć liter?
 # poniewaz ponad 6 liter zawiera równiez koniec lini - \n, ktory jest 7-mym znakiem.
 
-# Exercise 136 — File iteration vs readlines()
+## EXERCISE 136 — File iteration vs readlines()
 # same file
 
 with open('sample.txt', 'r', encoding='utf-8') as file:
@@ -386,7 +386,7 @@ next(file)  # 'Ruby\n'
 # 4. Jaka będzie pozycja kursora po drugim next()?
 file.tell()  # 12
 
-# Exercise 137 — write() and file cursor positioning
+## EXERCISE 137 — write() and file cursor positioning
 with open('sample.txt', 'w', encoding='utf-8') as file:
     file.write("Python")
     file.seek(0)
@@ -405,7 +405,7 @@ with open('sample.txt', 'r', encoding='utf-8') as file:
 # tryb: w — obcina plik przy otwarciu.
 # tryb: r+ — pozwala zapisywać bez początkowego obcinania pliku.
 
-# Exercise 138 — File modes: w, a, r+, a+
+## EXERCISE 138 — File modes: w, a, r+, a+
 # sample.txt: Python
 
 with open('sample.txt', 'r+', encoding='utf-8') as file:
@@ -425,7 +425,7 @@ with open('sample.txt', 'r+', encoding='utf-8') as file:
 # 3. Czy r+ obcina plik przy otwarciu, tak jak w?
 # nie
 
-# Exercise 139 — r+ vs a+
+## EXERCISE 139 — r+ vs a+
 # sample.txt: Python
 
 with open('sample.txt', 'a+', encoding='utf-8') as file:
@@ -461,7 +461,7 @@ with open('sample.txt', 'r', encoding='utf-8') as file:
 # Jaka będzie końcowa zawartość pliku?
 # PythonRuby
 
-# Exercise 140 — flush() and buffered writing
+## EXERCISE 140 — flush() and buffered writing
 
 with open('sample.txt', 'w', encoding='utf-8') as file:
     file.write('Python')
@@ -494,7 +494,7 @@ with open('sample.txt', 'r', encoding='utf-8') as file:
 # Powodem jest wydajność oraz fakt iz operacje wejścia/wyjścia (I/O) mają określony koszt.
 # Przekazywanie każdej 'x' porcji danych osobno oznaczałoby więcej operacji komunikacji z systemem operacyjnym.
 
-# Exercise 141 — open() and the buffering parameter
+## EXERCISE 141 — open() and the buffering parameter
 # no sample file this time
 
 with open('sample.txt', 'w', buffering=1, encoding='utf-8') as file:
@@ -529,7 +529,7 @@ print(file.closed)
 # - flush() dotyczy przekazywania danych z bufora do kolejnej warstwy I/O.
 # Dlatego opróżnienie bufora nie oznacza resetowania kursora.
 
-# Exercise 142 — buffering=0
+## EXERCISE 142 — buffering=0
 # no sample file this time
 
 with open('sample.bin', 'wb', buffering=0) as file:
@@ -561,7 +561,7 @@ print(file.closed)
 # - bytes reprezentuje sekwencję bajtów, czyli wartości z zakresu 0–255.
 # To różne reprezentacje danych.
 
-# Exercise 143 — Encoding and Decoding
+## EXERCISE 143 — Encoding and Decoding
 text = 'ą€'
 encoded = text.encode('utf-8')
 decoded = encoded.decode('utf-8')
@@ -588,7 +588,7 @@ print(decoded == text)
 # str i bytes są typami immutable.
 # encode() i decode() nie modyfikują obiektów wejściowych — zwracają obiekty wynikowe.
 
-# Exercise 144 — Encoding errors
+## EXERCISE 144 — Encoding errors
 text = 'Python ą'
 
 print(text.encode('ascii', errors='ignore'))
@@ -619,7 +619,7 @@ print(text.encode('ascii', errors='replace')) # b'Python ?'
 # type(error) -> <class 'UnicodeEncodeError'>
 # type(error).__name__ -> 'UnicodeEncodeError'
 
-# Exercise 145 — Decoding errors
+## EXERCISE 145 — Decoding errors
 data = b'Python \xff'
 
 print(data.decode('utf-8', errors='ignore'))
@@ -644,7 +644,7 @@ except UnicodeDecodeError as error:
 # - podczas encoding wynik musi być reprezentowalny w docelowym kodowaniu, tutaj ASCII.
 # - podczas decoding Python tworzy obiekt str, więc może użyć Unicode Replacement Character.
 
-# Exercise 146 — Reading a file with the wrong encoding
+## EXERCISE 146 — Reading a file with the wrong encoding
 # Mamy plik zapisany jako UTF-8:
 with open('sample.txt', 'w', encoding='utf-8') as file:
     file.write('Python ą')
@@ -667,7 +667,7 @@ print(content)
 # 3. Czy plik zostanie zamknięty mimo wyjątku?
 # Tak. Wyjątek propaguje się poza blok with, ale zanim to nastąpi, Python wywołuje __exit__() context managera. W przypadku pliku powoduje to jego zamknięcie.
 
-# Exercise 147 — pathlib.Path: working with file paths
+## EXERCISE 147 — pathlib.Path: working with file paths
 from pathlib import Path
 
 path = Path('data/sample.txt')
@@ -679,7 +679,7 @@ print(path.suffix) # .txt
 print(path.parent) # data
 print(path.is_absolute()) # False
 
-# Exercise 148 — Checking filesystem entries
+## EXERCISE 148 — Checking filesystem entries
 
 # Załóżmy następującą strukturę:
 # project/

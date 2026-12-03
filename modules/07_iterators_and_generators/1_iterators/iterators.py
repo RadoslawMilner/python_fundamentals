@@ -1,6 +1,6 @@
 # Module 07.1 — Iterators
 
-# Exercise 78 - Basic Iterator
+## EXERCISE 78 - Basic Iterator
 # 78.1
 numbers = [10, 20, 30, 40, 50]
 iterator = iter(numbers)
@@ -33,7 +33,7 @@ while True:
     
     print(num)
 
-# Exercise 79 - Iterator state
+## EXERCISE 79 - Iterator state
 words = ["Python", "Ruby", "Java", "Go"]
 # 79.1
 iterator = iter(words)
@@ -63,7 +63,7 @@ for num in iterator:
 # Java
 # Go
 
-# Exercise 80
+## EXERCISE 80
 numbers = [1, 2, 3]
 iterator = iter(numbers)
 type(numbers)
@@ -101,7 +101,7 @@ iter(iterator) is iterator
 # Natomiast lista ma __iter__(), ale nie implementuje własnego __next__().
 # Dopiero iter(numbers) zwraca iterator, który posiada oba mechanizmy.
 
-# Exercise 81
+## EXERCISE 81
 numbers = [10, 20, 30]
 iter(numbers) is numbers
 # False

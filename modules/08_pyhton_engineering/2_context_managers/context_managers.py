@@ -1,6 +1,6 @@
 # Module 08.2 — Context Managers
 
-# Exercise 101 - Understanding the execution order
+## EXERCISE 101 - Understanding the execution order
 class Resource:
     def __enter__(self):
         print("Entering context")
@@ -35,7 +35,7 @@ with resource as item:
 # co wiecej, jest nawet wyposazony aby przyjac taki wyjatek. 
 # Na koniec moze zadecydowac, czy taki wyjatek propagowac dalej.
 
-# Exercise 102 — Exception lifecycle
+## EXERCISE 102 — Exception lifecycle
 
 class Resource:
     def __enter__(self):
@@ -87,7 +87,7 @@ print("After context")
 # 102.4
 # Python przekazuje informację o wyjątku do __exit__(), dając mu możliwość jego obsłużenia lub stłumienia.
 
-# Exercise 103 — Exception suppression
+## EXERCISE 103 — Exception suppression
 class Resource:
     def __enter__(self):
         print("Entering context")
@@ -129,7 +129,7 @@ print("After context")
 # warunek nie powinien byc prawdziwy. owszem InvalidTransactionError dziedziczy po FinancialError, 
 # # lecz wciaz jest inna klasa, mogaca zawierac kolejne dzieci/metody. Ba funkcje nadpisujace znajdujace sie w parent.
 # 
-# Exercise 104
+## EXERCISE 104
 class FinancialError(Exception):
     pass
 
@@ -148,7 +148,7 @@ def __exit__(self, exc_type, exc_value, traceback):
     if issubclass(exc_type, FinancialError):
         return True
 
-# Exercise 105 — Resource Lifecycle Management
+## EXERCISE 105 — Resource Lifecycle Management
 class Connection:
     def __enter__(self):
         self.connect()
@@ -188,7 +188,7 @@ with Connection() as connection:
 # Mimo wyjątku Python wywoła __exit__().
 # __exit__() nie gwarantuje, że samo zamknięcie połączenia się powiedzie. Gwarantuje próbę wykonania metody sprzątającej.
 
-# Exercise 106 — Exception during resource usage
+## EXERCISE 106 — Exception during resource usage
 with Connection() as connection:
     connection.fetch_data()
     raise ValueError("Invalid financial data")
@@ -227,7 +227,7 @@ print("Program continues")
 # 6. __exit__() zwraca None
 # 7. Wyjątek propaguje dalej
 
-# Exercise 107 — Failure during cleanup
+## EXERCISE 107 — Failure during cleanup
 class Connection:
     def __enter__(self):
         self.connect()
@@ -285,7 +285,7 @@ print("Program continues")
 # Python zachowuje informację o pierwotnym wyjątku, nawet jeśli podczas obsługi tego wyjątku wystąpi kolejny.
 # To nawiązuje bezpośrednio do Exercise 100, w którym poznaliśmy raise ... from ....
 
-# Exercise 108 — Two exceptions, one context manager
+## EXERCISE 108 — Two exceptions, one context manager
 class Connection:
     def __enter__(self):
         print("Connecting...")
@@ -336,7 +336,7 @@ runtime_error.__cause__    # None
 # Poprawnie.
 # RuntimeError nie został obsłużony, więc program nie przechodzi do następnej instrukcji.
 
-# Exercise 109 — Context Manager vs Exception Chaining
+## EXERCISE 109 — Context Manager vs Exception Chaining
 # wariant A:
 def __exit__(self, exc_type, exc_value, traceback):
     raise RuntimeError("Cleanup failed")
@@ -364,7 +364,7 @@ def __exit__(self, exc_type, exc_value, traceback):
 # 109.3 - Czy raise ... from ... zmienia kolejność propagowania wyjątków, czy przede wszystkim sposób opisywania ich relacji?
 # raise ... from ... zmienia sposób określenia relacji pomiędzy wyjątkami, a nie podstawowy mechanizm propagacji.
 
-# Exercise 110 — Understanding @contextmanager
+## EXERCISE 110 — Understanding @contextmanager
 from contextlib import contextmanager
 
 @contextmanager
@@ -433,7 +433,7 @@ def example():
 # 8. Generator kończy działanie.
 # To właśnie stanowi podstawę @contextmanager.
 
-# Exercise 111 — Generator state and context managers
+## EXERCISE 111 — Generator state and context managers
 from contextlib import contextmanager
 
 @contextmanager
@@ -492,7 +492,7 @@ def transaction():
 # - finally — gwarantowane wykonanie cleanup;
 # - raise — ponowna propagacja wyjątku.
 
-# Exercise 112 — Exception injection into generator
+## EXERCISE 112 — Exception injection into generator
 from contextlib import contextmanager
 
 @contextmanager
@@ -568,7 +568,7 @@ print("Finished")
   # ...
 # ValueError: Invalid transaction
 
-# Exercise 113 - uzupełnienie poniższej implementacji:
+## EXERCISE 113 - uzupełnienie poniższej implementacji:
 from contextlib import contextmanager
 
 @contextmanager
@@ -602,7 +602,7 @@ with transaction() as tx:
 #     raise ValueError("Invalid transaction")
 # ValueError: Invalid transaction
 
-# Exercise 114 — Execution order
+## EXERCISE 114 — Execution order
 # Przeanalizuj:
 class Database:
     def __enter__(self):
@@ -653,7 +653,7 @@ with ExitStack() as stack:
 
 # odpalilem w terminalu - ten sam result. nice! super.
 
-# Exercise 115 — Dynamic resource management
+## EXERCISE 115 — Dynamic resource management
 class DataSource:
     def __init__(self, name):
         self.name = name
@@ -697,7 +697,7 @@ with ExitStack() as stack:
 # Disconnecting from inflation_api
 # Disconnecting from exchange_api
 
-# Exercise 116 - Conditional resource acquisition
+## EXERCISE 116 - Conditional resource acquisition
 sources = {
     "exchange_api": True,
     "inflation_api": False,
@@ -727,7 +727,7 @@ with ExitStack() as stack:
 # - zasoby są dodawane warunkowo - dokładnie.
 # - zarządzamy wieloma zasobami w jednym miejscu. ponownie, nic dodac.
 
-# Exercise 117 - Exception during resource acquisition
+## EXERCISE 117 - Exception during resource acquisition
 class DataSource:
     def __init__(self, name):
         self.name = name
@@ -817,7 +817,7 @@ with ExitStack() as stack:
 
 # Warto to zapamiętać przy projektowaniu niezawodnych systemów.
 
-# Exercise 118 — Multiple exceptions in ExitStack
+## EXERCISE 118 — Multiple exceptions in ExitStack
 class DataSource:
     def __init__(self, name):
         self.name = name
@@ -896,7 +896,7 @@ with ExitStack() as stack:
 # 5. Czy fetch() zostanie wykonane?
 # Nie. Pętla fetch() nie zostanie osiągnięta, ponieważ wyjątek z enter_context() przerywa pierwszą pętlę.
 
-# Exercise 119 - ExitStack vs nested with
+## EXERCISE 119 - ExitStack vs nested with
 class DataSource:
     def __init__(self, name):
         self.name = name
@@ -948,7 +948,7 @@ with ExitStack() as stack:
 # 4. Jaka jest zasadnicza różnica między tymi rozwiązaniami, skoro oba zapewniają cleanup w odwrotnej kolejności?
 # ExitStack nie jest po prostu bardziej abstrakcyjnym zamiennikiem with. Rozwiązuje konkretny problem — dynamiczne zarządzanie cyklem życia wielu zasobów.
 
-# Exercise 120 — Context Managers: final checkpoint
+## EXERCISE 120 — Context Managers: final checkpoint
 class ManagedConnection:
     def __enter__(self):
         print('Connecting to...')

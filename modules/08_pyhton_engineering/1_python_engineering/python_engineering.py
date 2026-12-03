@@ -1,6 +1,6 @@
 # Module 08.1 — Python Engineering
 
-# Exercise 91 — Exceptions: fundament
+## EXERCISE 91 — Exceptions: fundament
 def safe_divide(a, b):
     try:
         return a / b
@@ -12,7 +12,7 @@ safe_divide(10, 2)
 safe_divide(10, 0)
 # >>> (None)
 
-# Exercise 92 — try, except, else, finally
+## EXERCISE 92 — try, except, else, finally
 def safe_convert(value):
     try:
         converted = int(value)
@@ -40,7 +40,7 @@ safe_convert('-15')
 # IMPORTANT:
 # finally nie oznacza więc obsługi błędu. Służy przede wszystkim do wykonywania operacji kończących, np. zwalniania zasobów.
 
-# Exercise 93 — Multiple exceptions
+## EXERCISE 93 — Multiple exceptions
 def safe_convert(value):
     try:
         converted = int(value)
@@ -60,7 +60,7 @@ safe_convert(12.8)
 # ValueError — typ argumentu jest akceptowalny, ale jego wartość jest nieprawidłowa dla danej operacji.
 # Przykładowo int("999999999999999999") działa poprawnie.
 
-# Exercise 94 — raise: samodzielne zgłaszanie wyjątków
+## EXERCISE 94 — raise: samodzielne zgłaszanie wyjątków
 def calculate_discount(price, discount):
     if price <= 0:
         raise ValueError("Price cannot be negative")
@@ -94,7 +94,7 @@ calculate_discount(100, 0)
 # None to stala ktora mowi o braku wartosci.
 # ValueError jest wyjatkiem. dzieje sie wtedy gdy funkcja lub operacja otrzymuje zla wartosc.
 
-# Exercise 95 — Exception propagation
+## EXERCISE 95 — Exception propagation
 def calculate_discount(price, discount):
     if price <= 0:
         raise ValueError('Price must be positive')
@@ -122,7 +122,7 @@ process_order(-100, 0.2)
 
 # raise Wyjątek dociera do nadrzenej funkcji: Because we call process order function. this function call other one. it is a part of process order function. whole together create 1 whole execution. raise stops execution of calculate discount. which, in turn stops execution process order.
 
-# Exercise 96 — Custom Exceptions
+## EXERCISE 96 — Custom Exceptions
 class InsufficientFundsError(Exception):
     pass
 
@@ -157,7 +157,7 @@ withdraw(1000, -50)
 # just like TypeError != ValueError. Their purposes differs. And in this case. Value is no the problem for such condition. 
 # So it's error should not be used in this way. this condition ensure about proper use that function. not value per se.
 
-# Exercise 97 — Hierarchia własnych wyjątków
+## EXERCISE 97 — Hierarchia własnych wyjątków
 # 97.1 & 97.2
 class FinancialError(Exception):
     pass
@@ -196,7 +196,7 @@ except InsufficientFundsError:
      print('insufficient funds')
 # insufficient funds
 
-# Exercise 98 — Kolejność except i hierarchia dziedziczenia
+## EXERCISE 98 — Kolejność except i hierarchia dziedziczenia
 try:
     raise InsufficientFundsError('Insufficient funds')
 
@@ -218,7 +218,7 @@ except InsufficientFundsError:
 # - FinancialError obsługuje pozostałe błędy finansowe, które nie zostały wcześniej przechwycone.
 # Możesz myśleć o tym jak o dopasowywaniu wzorców: najpierw szczegółowe warunki, na końcu ogólny fallback.
 
-# Exercise 99 —  Kolejność except i hierarchia dziedziczenia - utrwalenie
+## EXERCISE 99 —  Kolejność except i hierarchia dziedziczenia - utrwalenie
 class FinancialError(Exception):
     pass
 
@@ -265,7 +265,7 @@ catch(transaction_type)
 # Value error nie moze dziedziczyc po FinancialError. Value error jest python's built in exception. Ponadto nie powinien. 
 # Value error ma obsługiwac przypadki gdy jest podana wartosc do metody ktora tam zupelnie nie pasuje.
 
-# Exercise 100 — raise ... from ...
+## EXERCISE 100 — raise ... from ...
 def load_user_age(value):
     try:
         return int(value)

@@ -48,7 +48,7 @@ next(numbers)
 #     ~~~~^^^^^^^^^
 # StopIteration
 
-# Exercise 82 - Generator vs ordinary function
+## EXERCISE 82 - Generator vs ordinary function
 def get_numbers(limit):
     return list(range(1, limit + 1))
 
@@ -98,7 +98,7 @@ next(generated_numbers)
 #     ~~~~^^^^^^^^^
 # StopIteration
 
-# Exercise 83 - Generator state
+## EXERCISE 83 - Generator state
 def manually_produce_numbers():
     print('first')
     yield 1
@@ -147,7 +147,7 @@ next(generator_v)
 # !!! IMPORTANT
 # GENERATOR NIE PRZECHOWUJE GOTOWEJ KOLEKCJI WYNIKÓW. ZACHOWUJE STAN WYKONYWANIA.
 
-# Exercise 84
+## EXERCISE 84
 # generator:
 def running_total(numbers):
     current_sum = 0
@@ -234,7 +234,7 @@ next(generator_running_total_numbers)
 # - kontekst potrzebny do wznowienia wykonania.
 # Dlatego current_sum nie jest inicjalizowane ponownie przy każdym next(). generator zachowuje kontekst pomiędzy kolejnymi wywołaniami.
 
-# Exercise 85 — Lazy evaluation w praktyce
+## EXERCISE 85 — Lazy evaluation w praktyce
 records = [100, 200, 300, 400, 500]
 def process_all(records):
     return [num * 2 for num in records]
@@ -262,7 +262,7 @@ next(processed_records)
 # - generator może produkować wartości pojedynczo, bez tworzenia drugiej, ogromnej kolekcji.
 # Oczywiście generator może również przetwarzać dane wejściowe pochodzące ze strumienia lub pliku, bez wcześniejszego ładowania całego zbioru do pamięci.
 
-# Exercise 86 - Generator pipeline
+## EXERCISE 86 - Generator pipeline
 records = [100, 200, 300, 400, 500]
 def double(numbers):
     for num in numbers:
@@ -293,7 +293,7 @@ next(result)
 
 # answer to bonus question: Suspends the execution of a specific generator while preserving its state.
 
-# Exercise 87: Generator Expressions
+## EXERCISE 87: Generator Expressions
 numbers = [2, 5, 8, 11, 14, 17, 20]
 even_squares = (num ** 2 for num in numbers if num % 2 == 0)
 type(even_squares)
@@ -322,7 +322,7 @@ next(even_squares)
 # Jedno wyrażenie	                            | Dowolny blok instrukcji
 # Zwraca generator                            | Wywołanie zwraca generator
 
-# Exercise 88 — Generator expression jako argument funkcji
+## EXERCISE 88 — Generator expression jako argument funkcji
 numbers = [12, 5, 18, 7, 24, 3, 30, 9]
 
 # 88.1
@@ -366,7 +366,7 @@ largest = max(squares)
 #     largest = max(squares)
 # ValueError: max() iterable argument is empty
 
-# Exercise 89 — eksperyment z wyczerpywaniem generatora
+## EXERCISE 89 — eksperyment z wyczerpywaniem generatora
 numbers = [2, 4, 6, 8]
 squares = (num ** 2 for num in numbers)
 squares
@@ -395,7 +395,7 @@ sum(second_squares)
 
 # teraz rozumiem
 
-# Exercise 90 — Integracja: generator pipeline
+## EXERCISE 90 — Integracja: generator pipeline
 transactions = [
     {"id": 1, "amount": 120.50, "status": "completed"},
     {"id": 2, "amount": 80.00, "status": "pending"},

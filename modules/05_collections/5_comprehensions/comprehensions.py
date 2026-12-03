@@ -16,7 +16,7 @@
 # Filtrowanie	      for ... if condition
 # Wybór wartości	  value_if_true if condition else value_if_false
 
-# Exercise 58 - Transformation
+## EXERCISE 58 - Transformation
 numbers = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
 squares = [num ** 2 for num in numbers]
 # [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]
@@ -27,7 +27,7 @@ even_squares = [num ** 2 for num in numbers if num % 2 == 0]
 labels = ['even' if num % 2 == 0 else 'odd' for num in numbers]
 # ['odd', 'even', 'odd', 'even', 'odd', 'even', 'odd', 'even', 'odd', 'even']
 
-# Exercise 59 - Strings
+## EXERCISE 59 - Strings
 words = ["python", "ruby", "javascript", "go", "java"]
 uppercased = [word.upper() for word in words]
 uppercased
@@ -42,12 +42,12 @@ uppercased_words_above_4_chars = [word.upper() for word in words if len(word) > 
 uppercased_words_above_4_chars
 # ['PYTHON', 'JAVASCRIPT']
 
-# Exercise 60 - Dictionary Comprehension
+## EXERCISE 60 - Dictionary Comprehension
 numbers = [1, 2, 3, 4, 5]
 new_dict = {num: num ** 2 for num in numbers}
 # {1: 1, 2: 4, 3: 9, 4: 16, 5: 25}
 
-# Exercise 61 - Set Comprehension
+## EXERCISE 61 - Set Comprehension
 numbers = [1, 2, 2, 3, 3, 4, 5, 5, 6]
 set_with_squared = {num ** 2 for num in numbers}
 set_with_squared
@@ -60,7 +60,7 @@ set_with_word_lengths = {len(word) for word in words}
 set_with_word_lengths
 # {10, 2, 4, 6}
 
-# Exercise 62 - Nested Comprehensions
+## EXERCISE 62 - Nested Comprehensions
 # 62.1 Flatten
 matrix = [
     [1, 2],

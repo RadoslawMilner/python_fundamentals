@@ -1,6 +1,6 @@
 # Module 04.5 - Functions: Scope, Closures & First-Class Functions
 
-# Exercise 37 - Nested Functions
+## EXERCISE 37 - Nested Functions
 def calculate_order(price, quantity):
     def calculate_subtotal():
         return price * quantity
@@ -13,7 +13,7 @@ def calculate_order(price, quantity):
 calculate_order(100, 2)
 # 246.0
 
-# Exercise 38 - LEGB Rule (Code Analysis)
+## EXERCISE 38 - LEGB Rule (Code Analysis)
 x = 'global'
 def outer():
     x = 'enclosing'
@@ -28,7 +28,7 @@ outer()
 outer()
 # inner() nie ma lokalnego powiazania nazwy x. Dlatego Python przechodzi do enclosing scope i znajduje x = 'enclosing'
 
-# Exercise 39 - Nonlocal
+## EXERCISE 39 - Nonlocal
 def create_counter():
     counter = 0
     def increment():
@@ -81,7 +81,7 @@ counter()
 # Poniewaz siedzi w memory. Zgodnie z wczesniejszymi wytłumaczeniami działania przypisywania referencji do zmiennych i share-owania obiektów.
 # wiec trzeba zdefiniowac na nowo zmienna wraz z updated function.
 
-# Exercise 40 - Closure
+## EXERCISE 40 - Closure
 def create_multiplier(factor):
     print(f"create_multiplier factor: {factor}")
 
@@ -107,7 +107,7 @@ triple(10)
 # return number factor: 30
 # 30
 
-# Exercise 41 - First-Class Functions
+## EXERCISE 41 - First-Class Functions
 def add(a, b):
     a + b
 

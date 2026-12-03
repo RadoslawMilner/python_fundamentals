@@ -1,6 +1,6 @@
 # Module 05.1 — Collections
 
-# Exercise 42 - List Operations
+## EXERCISE 42 - List Operations
 numbers = [10, 20, 30, 40, 50]
 numbers.append(60)
 numbers
@@ -23,7 +23,7 @@ numbers.pop()
 numbers
 # [10, 15, 20, 40, 50, 60, 70]
 
-# Exercise 43 - List Slicing
+## EXERCISE 43 - List Slicing
 numbers = [10, 20, 30, 40, 50, 60, 70, 80, 90]
 first_three = numbers[:3]
 # [10, 20, 30]
@@ -44,7 +44,7 @@ list_reversed = numbers[::-1]
 every_second_reversed = numbers[::-2]
 # [90, 70, 50, 30, 10]
 
-# Exercise 44 - List Mutation vs Copy
+## EXERCISE 44 - List Mutation vs Copy
 original = [1, 2, 3]
 reference = original
 shallow_copy = reference.copy()
@@ -75,7 +75,7 @@ original
 # appending 4 to reference variable, mutates lists object. thats why we see changes in reference and original. because these 2 variables share 1 object.
 # appending 5 to shallow_copy variable, mutates next object.
 
-# Exercise 45 - Remove Duplicates
+## EXERCISE 45 - Remove Duplicates
 numbers = [1, 2, 3, 2, 4, 1, 5, 3, 6]
 new_list = []
 for num in numbers:

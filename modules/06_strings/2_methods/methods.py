@@ -1,12 +1,12 @@
 # Module 06.2 - Strings: String Methods
 
-# Exercise 68 - Cleaning Data
+## EXERCISE 68 - Cleaning Data
 raw_data = "   ###Python Developer###   "
 raw_data.strip().strip('#').lower()
 # 'python developer'
 # Answer: Yes and No. For use lower in this case, it does not matter. But to strip '#', there cannot be any leading extra whitespaces, becase, if they are, then these hashes are not leading.
 
-# Exercise 69 - Validation
+## EXERCISE 69 - Validation
 filenames = [
     "report.csv",
     "image.png",
@@ -18,7 +18,7 @@ new_list = [filename for filename in filenames if filename.endswith('.csv')]
 new_list
 # ['report.csv', 'backup.csv']
 
-# Exercise 70 - Searching
+## EXERCISE 70 - Searching
 text = "Python is great. Python is powerful."
 text.find('Python')
 # 0
@@ -33,12 +33,12 @@ text.index('Ruby')
 #     ~~~~~~~~~~^^^^^^^^
 # ValueError: substring not found
 
-# Exercise 71 - Parsing & Joining
+## EXERCISE 71 - Parsing & Joining
 record = "Alex;32;Warsaw;Engineer"
 ' | '.join(record.split(';')).replace('Warsaw', 'Wroclaw')
 # 'Alex | 32 | Wroclaw | Engineer'
 
-# Exercise 72 - Practical Data Cleaning
+## EXERCISE 72 - Practical Data Cleaning
 emails = [
     "  Alex@Example.com ",
     "maria@gmail.com",
@@ -48,7 +48,7 @@ emails = [
 new_list = [email.strip().lower() for email in emails]
 # ['alex@example.com', 'maria@gmail.com', 'john@example.com', 'peter@yahoo.com']
 
-# Exercise 73 — Data Normalization Pipeline
+## EXERCISE 73 — Data Normalization Pipeline
 raw_emails = [
     "  Alex@Example.com ",
     "MARIA@GMAIL.COM",
@@ -90,7 +90,7 @@ def normalize_emails(raw_emails):
 normalize_emails(raw_emails)
 # ['alex@example.com', 'maria@gmail.com', 'john@example.com', 'peter@yahoo.com']
 
-# Exercise 74 — Data Normalization Pipeline, next step
+## EXERCISE 74 — Data Normalization Pipeline, next step
 records = [
     " Alex ; 32 ; Warsaw ",
     "Maria;28;London",

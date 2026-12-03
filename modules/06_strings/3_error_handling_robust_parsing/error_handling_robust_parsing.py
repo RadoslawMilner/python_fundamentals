@@ -1,6 +1,6 @@
 # Module 06.3 - Strings: Error Handling & Robust Parsing
 
-# Exercise 75 - Exception Basics
+## EXERCISE 75 - Exception Basics
 int('42')
 # 42
 int('abc')
@@ -59,7 +59,7 @@ finally:
 # Invalid integer
 # Conversion finished
 
-# Exercise 76 - EAFP vs LBYL
+## EXERCISE 76 - EAFP vs LBYL
 values = ["42", "abc", "-15", "3.14", ""]
 
 # LBYL — Look Before You Leap.
@@ -82,7 +82,7 @@ def convert_eafp(value):
 [convert_eafp(value) for value in values]
 # [42.0, 'Invalid value', -15.0, 3.14, 'Invalid value'] - with float
 
-# Exercise 77 - Robust Data Normalization
+## EXERCISE 77 - Robust Data Normalization
 records = [
     " Alex ; 32 ; Warsaw ",
     "Maria;28;London",

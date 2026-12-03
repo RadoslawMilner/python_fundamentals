@@ -1,6 +1,6 @@
 # Module 05.4 — Collections: Dictionaries
 
-# Exercise 54 - Dictionary Basics
+## EXERCISE 54 - Dictionary Basics
 person = dict(name = 'Alex', age = 30, city = 'London')
 person
 # {'name': 'Alex', 'age': 30, 'city': 'London'}
@@ -20,7 +20,7 @@ True
 person.get('email')
 # >>>
 
-# Exercise 55 - Iteration
+## EXERCISE 55 - Iteration
 def products_data(products):
     products_names = []
     for name in products:
@@ -41,7 +41,7 @@ def products_data(products):
 
     return dict(products_names = products_names, prices = prices, total_value = total_value, most_pricey = most_pricey_product)
 
-# Exercise 56 - Frequency Counter
+## EXERCISE 56 - Frequency Counter
 words = ["apple", "banana", "apple", "orange",
          "banana", "apple", "pear", "orange"]
 new_dict = dict()
@@ -54,7 +54,7 @@ for word in words:
 new_dict
 # {'apple': 3, 'banana': 2, 'orange': 2, 'pear': 1}
 
-# Exercise 57 - Dictionary Challenge
+## EXERCISE 57 - Dictionary Challenge
 transactions = [
     {"user": "Alex", "amount": 100},
     {"user": "Maria", "amount": 250},
