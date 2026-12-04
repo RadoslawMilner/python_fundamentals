@@ -834,6 +834,10 @@ print(path.parent)
 print(path.is_absolute())
 ```
 
+**Istotna uwaga architektoniczna - `pathlib` operuje na ścieżkach zgodnie z konwencjami systemu operacyjnego, na którym działa Python.**
+
+Na macOS/Linux używa POSIX paths, na Windows — Windows paths.
+
 ### 24.1 Nowe pojęcia:
 
 | Atrybut |	Znaczenie |

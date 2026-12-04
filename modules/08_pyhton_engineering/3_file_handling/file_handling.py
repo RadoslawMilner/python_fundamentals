@@ -702,3 +702,232 @@ print(path.is_dir()) # False
 
 # 2. Czy path.is_file() sprawdza rozszerzenie .txt, czy rzeczywisty typ wpisu w filesystemie?
 # sprawdza rzeczywisty typ wpisu w filesystemie
+
+## EXERCISE 149 — Joining paths with /
+
+# pathlib pozwala łączyć ścieżki za pomocą operatora /.
+
+# Nie jest to dzielenie. Path implementuje operator overload (__truediv__), dzięki czemu składnia jest naturalna dla budowania ścieżek.
+
+from pathlib import Path
+
+base = Path('/home/user/project')
+data = base / 'data'
+file = data / 'sample.txt'
+
+# Przewidź output — bez uruchamiania kodu.
+print(data) # home/user/project/data
+print(file) # home/user/project/data/sample.txt
+print(file.parent) # home/user/project/data
+print(file.name) # sample.txt
+print(file.is_absolute()) # True
+
+# 1. Czy base / 'data' modyfikuje istniejący obiekt base?
+# Nie
+
+# 2. Jaki będzie wynik, jeśli zamiast 'data' użyjemy: base / '/data' (czyli ścieżki absolutnej)?
+# wynik: /data
+
+# Absolutny prawy operand zastępuje wcześniejszą ścieżkę. Nie jest do niej doklejany.
+# To ważna właściwość operatora / w pathlib.
+
+# example:
+base = Path('/home/user/project')
+
+print(base / 'data')
+print(base / '/data')
+print(base / '/tmp/file.txt')
+
+# Absolutność: w POSIX ścieżka zaczynająca się od / jest absolutna. Nie musi zawierać nazwy katalogu ani pliku.
+
+# 3. Czy łączenie ścieżek w ten sposób sprawdza istnienie katalogów lub plików?
+# Nie. Pozwala łączyć ściezki. Wciąz nie odczytuje go i nie sprawdza, czy istnieje.
+
+## EXERCISE 150 — Creating directories with mkdir()
+
+# Path.mkdir() tworzy katalog w filesystemie.
+
+# parametry:
+# - parents=False — domyślnie nie tworzy brakujących katalogów nadrzędnych.
+# - exist_ok=False — domyślnie zgłasza FileExistsError, jeśli katalog już istnieje.
+
+# Przykład:
+from pathlib import Path
+
+path = Path('project/data/reports')
+
+path.mkdir(parents=True, exist_ok=True)
+
+print(path.exists())
+print(path.is_dir())
+
+# Załóżmy, że początkowo istnieje tylko katalog project/, a data/ i reports/ jeszcze nie istnieją.
+
+# Przewidź output — bez uruchamiania kodu.
+# True
+# True
+
+# 1. Co się stanie, jeśli usuniemy parents=True?
+# mkdir(parents=True, exist_ok=True) tworzy brakującą strukturę katalogów:
+# project/
+# └── data/
+#     └── reports/
+
+# └── parents=False -> FileNotFoundError -> Python próbuje utworzyć tylko ostatni katalog, bez tworzenia brakujących katalogów nadrzędnych.
+
+# 2. Co się stanie, jeśli usuniemy exist_ok=True i katalog reports/ już istnieje?
+# └── exist_ok=False -> FileExistsError
+
+# exist_ok=True toleruje istniejący katalog. Nie oznacza, że operacja ignoruje wszystkie błędy filesystemu.
+
+# 3. Czy mkdir() tworzy również plik, jeśli ścieżka kończy się nazwą z rozszerzeniem .txt?
+# Nie. Utworzy katalog o nazwie report.txt, a nie plik tekstowy.
+# Rozszerzenie jest tylko częścią nazwy. Filesystem nie interpretuje .txt jako instrukcji utworzenia pliku.
+
+## EXERCISE 151 — Removing files and directories
+
+# pathlib udostępnia dwie metody usuwania:
+# - Path.unlink() — usuwa plik.
+# - Path.rmdir() — usuwa katalog, ale tylko wtedy, gdy jest pusty.
+
+from pathlib import Path
+
+file = Path('data/sample.txt')
+directory = Path('data/reports')
+
+file.unlink()
+directory.rmdir()
+
+# predict:
+# obie metody nic nie zwracaja. powoduja zmiany:
+# - file.unlink() - will remove that file (sample)
+# - directory.rmdir() will remove that directory
+
+# 1. Co się stanie, jeśli sample.txt nie istnieje?
+# Default: file.unlink(missing_ok=False) -> Jeżeli plik nie istnieje, wystąpi: FileNotFoundError
+# Metoda nie zwraca wartości — po udanym usunięciu zwraca None.
+
+# 2. Co się stanie, jeśli reports/ zawiera plik report.txt?
+# Na systemach POSIX typowym konkretnym wyjątkiem jest: OSError: [Errno 39] Directory not empty
+
+# OSError jest klasą bazową dla wielu wyjątków związanych z operacjami systemowymi.
+# Nie otrzymasz False ani cichego pominięcia operacji.
+
+# 3. Czy unlink() może usunąć katalog?
+# Nie. Jeżeli ścieżka wskazuje na katalog, unlink() zgłasza: IsADirectoryError
+
+# IMRPOTANT !!! hierarchia wyjątków
+
+# OSError
+# ├── FileNotFoundError
+# ├── IsADirectoryError
+# └── NotADirectoryError
+
+# IMRPOTANT -> Path.unlink() może usuwać również symbolic linki.
+
+# Jeśli symlink wskazuje na katalog, unlink() usuwa sam link, a nie katalog docelowy.
+
+# IMRPOTANT: operowanie na ścieżkach nie zawsze oznacza operowanie bezpośrednio na docelowym obiekcie.
+
+## EXERCISE 152 — rename() vs replace()
+# Obie metody pozwalają zmienić nazwę pliku lub przenieść go do innej lokalizacji.
+
+from pathlib import Path
+
+source = Path('data/sample.txt')
+target = Path('archive/sample.txt')
+
+source.rename(target)
+
+# Założenia:
+# - source istnieje.
+# - target również istnieje.
+# - Obie ścieżki znajdują się na tym samym filesystemie.
+
+# 1. Czy operacja zakończy się sukcesem?
+# for linux/mac: both cases case: should return: PosixPath('archive/sample.txt')
+# for windows: both cases case: should return: WindowsPath('archive/sample.txt')
+
+# 2. Co stanie się z pierwotnym plikiem target?
+# for any os: both cases case: it is overwritten with source.
+
+# IMPORTANT: nie jest to scalanie zawartości ani kopiowanie danych. To operacja zmiany wpisu filesystemu.
+
+# 3. Czy source nadal będzie istniał?
+# Nie. Po udanym rename() lub replace():
+source.exists()  # False
+target.exists()  # True
+
+# Plik zostaje przeniesiony pod nową ścieżkę. Nie powstaje druga kopia.
+
+# 4. Czy rename() i replace() mają identyczne zachowanie na Linux/macOS i Windows?
+# - rename() — zachowanie przy istniejącym celu różni się między Unix i Windows.
+# - replace() — Python dokumentuje zastąpienie istniejącego celu niezależnie od systemu.
+# Nie oznacza to jednak, że wszystkie aspekty operacji są identyczne. Nadal obowiązują ograniczenia filesystemu, uprawnienia i warunki systemowe.
+
+# Wybór metody powinien wynikać z oczekiwanej semantyki:
+# - rename() -> Zmiana nazwy / przeniesienie bez celowego zastępowania istniejącego celu na Windows
+# - replace() -> Zastąpienie istniejącego celu	
+
+# Warto pamiętać, że rename() na Unix może zastąpić istniejący plik, więc nie jest uniwersalnym mechanizmem ochrony przed nadpisaniem.
+
+## EXERCISE 153 — glob() and rglob()
+# pathlib pozwala wyszukiwać pliki i katalogi według wzorców (patterns).
+
+# Dwie podstawowe metody:
+# - glob(pattern) — wyszukuje elementy pasujące do wzorca bez rekurencyjnego przeszukiwania podkatalogów, chyba że wzorzec zawiera **.
+# - rglob(pattern) — rekurencyjnie przeszukuje katalog i jego podkatalogi.
+# Załóżmy następującą strukturę:
+
+# project/
+# ├── data/
+# │   ├── users.csv
+# │   ├── orders.csv
+# │   ├── report.txt
+# │   └── archive/
+# │       ├── old_users.csv
+# │       └── old_orders.csv
+# └── README.md
+
+from pathlib import Path
+
+data = Path('data')
+
+print(list(data.glob('*.csv')))
+print(list(data.rglob('*.csv')))
+print(list(data.glob('*.txt')))
+
+# predicted output:
+# [PosixPath('data/users.csv'), PosixPath('data/orders.csv')]
+
+# [PosixPath('data/users.csv'), PosixPath('data/orders.csv'), PosixPath('data/archive/old_users.csv'), PosixPath('data/archive/old_orders.csv')]
+
+# [PosixPath('data/report.txt')]
+
+# 1. Dlaczego pierwsze glob() nie zwraca plików z archive/?
+# because it does not perform a recursive search of subdirectories
+
+# 2. Dlaczego rglob() zwraca wszystkie pliki CSV?
+# because it does perform a recursive search of subdirectories
+
+# 3. Czy glob() i rglob() zwracają listę, czy iterator?
+# metody zwracają generator obiektów Path (w aktualnym API pathlib).
+
+# Dopiero iteracja konsumuje generator:
+files = list(data.glob('*.csv'))
+# W drugim przypadku materializujemy wszystkie wyniki w liście.
+# To kolejny przykład lazy evaluation, które poznaliśmy w Module 07.
+
+# 4. Czy kolejność zwracanych elementów jest gwarantowana?
+# Nope. it is not. no particular order. it seems that using sorted is recommended
+
+# IMPORTANT:
+# - glob() — dostarcza wyniki bez gwarancji kolejności;
+# - sorted() — materializuje wyniki i sortuje je według porządku ścieżek.
+
+# IMPORTANT: * i ** :
+# *.csv -> Pliki CSV w bieżącym katalogu
+# **/*.csv -> Pliki CSV w bieżącym katalogu i podkatalogach
+# rglob('*.csv') -> Rekurencyjne wyszukiwanie plików CSV
+
+# Współczesne pathlib pozwala więc uzyskać rekurencyjne wyszukiwanie również przez glob('**/*.csv').
