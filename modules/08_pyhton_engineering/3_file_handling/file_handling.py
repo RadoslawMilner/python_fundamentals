@@ -931,3 +931,168 @@ files = list(data.glob('*.csv'))
 # rglob('*.csv') -> Rekurencyjne wyszukiwanie plików CSV
 
 # Współczesne pathlib pozwala więc uzyskać rekurencyjne wyszukiwanie również przez glob('**/*.csv').
+
+## EXERCISE 154 - Filtering files by extension
+
+# Załóżmy, że mamy strukturę:
+
+# project/
+# └── data/
+#     ├── users.csv
+#     ├── orders.csv
+#     ├── report.txt
+#     ├── config.json
+#     └── archive/
+#         ├── old_users.csv
+#         └── backup.json
+
+from pathlib import Path
+
+data = Path('data')
+
+files = data.rglob('*')
+
+csv_files = [file for file in files if file.suffix == '.csv']
+
+print(csv_files)
+print(len(csv_files))
+
+# Predicted output:
+# [PosixPath('data/users.csv'), PosixPath('data/orders.csv'), PosixPath('data/archive/old_users.csv')] - remember that the sequence is random
+# 3
+
+# 1. Co oznacza wzorzec '*' w rglob('*')?
+# * jest wildcardem dopasowującym dowolną nazwę. W połączeniu z rglob() oznacza dopasowanie wszystkich wpisów w katalogu i jego podkatalogach. 
+# Istotne: nie oznacza wyłącznie plików.
+
+# 2. Czy rglob('*') zwróci wyłącznie pliki?
+# Nie. Zwraca zarówno pliki, jak i katalogi pasujące do wzorca. Dlatego samo rglob('*') nie jest filtrem plików.
+
+# 3. Dlaczego filtrujemy przez file.suffix, zamiast np. file.name.endswith('.csv')?
+# Powód: semantyczny i związany z typem obiektu:
+# - file jest obiektem Path, więc suffix jest bezpośrednio dostępnym API do odczytu jego suffixu.
+# - file.suffix == '.csv' wyraża intencję: sprawdź, czy ścieżka ma suffix .csv.
+# - file.name.endswith('.csv') również zadziała, ale wymaga przejścia od obiektu Path do jego nazwy jako stringa, a następnie wykonania operacji tekstowej.
+# Nie ma tu jednak istotnej przewagi funkcjonalnej suffix nad endswith(). Obie wersje są poprawne dla tego przypadku.
+# Co ważne, żadna z nich nie gwarantuje, że dopasowany wpis jest plikiem. Do tego potrzebne jest osobne file.is_file().
+
+# Zatem suffix jest naturalniejszym wyborem w kodzie operującym na Path, ale nie jest bardziej niezawodnym filtrem.
+
+# 4. Czy po wykonaniu list comprehension możemy ponownie iterować po files i otrzymać te same wyniki?
+# Nie. files jest generatorem, czyli iteratorem. Generator nie zwróci ponownie StopIteration jako widocznego wyniku list().
+# StopIteration jest sygnałem zakończenia iteratora, który for, list comprehension i inne mechanizmy iteracji obsługują wewnętrznie.
+# Aby uzyskać wyniki ponownie, trzeba utworzyć nowy generator:
+files = data.rglob('*')
+
+## EXERCISE 155 — Path.is_file() vs Path.is_dir()
+
+# Filesystem:
+# project/
+# └── data/
+#     ├── users.csv
+#     ├── report.txt
+#     └── archive/
+#         └── old_users.csv
+
+from pathlib import Path
+
+data = Path('data')
+
+for path in data.rglob('*'):
+    if path.is_file():
+        print(path.name, 'FILE')
+    elif path.is_dir():
+        print(path.name, 'DIR')
+
+# 1. Jakie wpisy zostaną wypisane?
+# users.csv, FILE
+# report.txt, FILE
+# old_users.csv, FILE
+# archive, DIR
+
+# 2. Czy is_file() i is_dir() sprawdzają nazwę, czy rzeczywisty typ wpisu w filesystemie?
+# Sprawdzają rzeczywisty typ wpisu w filesystemie, a nie jego nazwę czy rozszerzenie.
+# Path('archive.csv').is_dir() może zwrócić True, jeśli archive.csv jest katalogiem.
+
+# 3. Czy katalog archive zostanie wypisany przed czy po old_users.csv? Czy możemy zagwarantować kolejność?
+# glob() i rglob() nie gwarantują kolejności wyników. Możemy ją ustalić przez sorted()
+
+# for path in data.rglob('*'): -> for path in sorted(data.rglob('*')):
+# ...
+
+## EXERCISE 156 — Path.iterdir() vs Path.glob()
+
+# Filesystem:
+# project/
+# └── data/
+#     ├── users.csv
+#     ├── report.txt
+#     ├── archive/
+#     │   └── old_users.csv
+#     └── backup/
+#         └── backup.csv
+
+from pathlib import Path
+
+data = Path('data')
+
+print(list(data.iterdir()))
+print(list(data.glob('*.csv')))
+print(list(data.glob('*/*.csv')))
+
+# 1. Co zwróci iterdir()? Czy przechodzi rekurencyjnie przez podkatalogi?
+# [PosixPath('data/users.csv'), PosixPath('data/report.txt'), PosixPath('data/archive'), PosixPath('data/backup')]
+
+# iterdir() zwraca bezpośrednie dzieci katalogu, czyli wpisy znajdujące się dokładnie jeden poziom niżej -> Nie przechodzi rekurencyjnie przez podkatalogi.
+# Zatem, bez rekursji.
+
+# 2. Które pliki dopasuje glob('*.csv')?
+# tylko: users.csv
+# * w tym wzorcu dopasowuje nazwy bezpośrednio w katalogu data. Nie przechodzi do jego podkatalogów.
+
+# 3. Co oznacza wzorzec '*/*.csv' i które pliki dopasuje?
+# *       /       *.csv
+# │               │
+# │               └── nazwa kończąca się na .csv
+# └── nazwa jednego katalogu
+
+# Czyli:
+# data/archive/old_users.csv
+# data/backup/backup.csv
+# Nie zostanie dopasowany data/users.csv, ponieważ znajduje się bezpośrednio w data, a wzorzec wymaga jeszcze jednego poziomu katalogów.
+
+# 4. Jaka jest zasadnicza różnica między iterdir() a glob()?
+# glob() przyjmuje argumenty a iterdir() co moze zawezic pozadany result
+
+## EXERCISE 157 — Path.resolve() and absolute paths
+
+# Filesystem:
+# project/
+# └── data/
+#     └── users.csv
+
+# curr working dir:
+# /home/user/project
+
+from pathlib import Path
+
+path = Path('data/../data/users.csv')
+
+# predict:
+print(path.is_absolute())                                          # False
+print(path.exists())                                               # True
+print(path == Path('data/users.csv'))                              # False
+print(path.resolve() == Path('/home/user/project/data/users.csv')) # True
+print(path)                                                        # PosixPath('data/../data/users.csv')
+
+# 1. Czy Path automatycznie normalizuje ścieżkę podczas tworzenia obiektu?
+# Path() nie normalizuje automatycznie komponentów . i ...
+# Path może reprezentować ścieżkę, która nie istnieje w filesystemie. Samo utworzenie obiektu nie wykonuje operacji filesystemowych.
+
+# 2. Dlaczego path == Path('data/users.csv') może zwrócić False, mimo że obie ścieżki wskazują na ten sam plik?
+# Porównywane są reprezentacje ścieżek z uwzględnieniem semantyki platformy.
+Path('data/../data/users.csv') != Path('data/users.csv')
+
+# 4. Czy resolve() zmienia oryginalny obiekt path?
+# Oryginalny path pozostaje bez zmian.
+# resolve() zwraca nowy obiekt Path.

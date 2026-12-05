@@ -942,3 +942,141 @@ Ale `stat()` nie jest po prostu zalecanym zamiennikiem `is_file()`. To API do ba
 To jest granica między reprezentacją ścieżki a operacjami na rzeczywistym filesystemie.
 
 Warto zapamiętać, że `Path` nie wykonuje automatycznie operacji I/O, ale udostępnia metody, które takie operacje wykonują.
+
+## 25. `iterdir()` vs `glob()`
+
+| Metoda	| Mechanizm |
+|-|-|
+| `iterdir()`	| Zwraca wszystkie bezpośrednie wpisy katalogu |
+| `glob(pattern)` |	Zwraca wpisy bezpośrednio lub na określonym poziomie, które pasują do wzorca |
+| `rglob(pattern)` |	Rekurencyjnie wyszukuje wpisy pasujące do wzorca |
+
+Przykład:
+
+Filesystem:
+project/
+└── data/
+    ├── users.csv
+    ├── report.txt
+    ├── archive/
+    │   └── old_users.csv
+    └── backup/
+        └── backup.csv
+
+```python
+from pathlib import Path
+
+data = Path('data')
+
+data.iterdir()
+data.glob('*.csv')
+data.glob('*/*.csv')
+data.rglob('*.csv')
+```
+
+### Ważne: poziomy dopasowania
+![matching_levels](_matching_levels.png)
+
+## 26. `Path.resolve()` and absolute paths
+
+`Path.resolve()` przekształca ścieżkę w ścieżkę absolutną, rozwiązuje komponenty `. `i `..` oraz rozwiązuje symlinki, jeśli występują.
+
+```python
+from pathlib import Path
+
+path = Path('data/../data/users.csv')
+
+print(path)
+print(path.resolve())
+```
+
+Zakładając, że current working directory to `/home/user/project`, wynik będzie:
+
+```
+data/../data/users.csv
+/home/user/project/data/users.csv
+```
+
+Istotne rozróżnienie:
+- `Path(...)` tworzy obiekt reprezentujący ścieżkę.
+- `.absolute()` tworzy ścieżkę absolutną, ale nie rozwiązuje symlinków ani nie normalizuje wszystkich komponentów.
+- `.resolve()` rozwiązuje ścieżkę i zwraca jej absolutną postać.
+
+| Operacja	| Co porównuje lub wykonuje |
+| `Path(...)`	| Tworzy reprezentację ścieżki |
+| `path == other` |	Porównuje ścieżki |
+| `path.exists()`	| Sprawdza istnienie w filesystemie |
+| `path.resolve()` |	Zwraca rozwiązaną ścieżkę absolutną |
+| `path.samefile(other)` |	Sprawdza, czy ścieżki wskazują na ten sam plik filesystemu |
+
+Ostatnia metoda jest kolejnym elementem API wartym poznania, ale nie będziemy jej jeszcze używać bez omówienia.
+
+## 27. Transformacje reprezentacji ścieżki
+
+Operują na obiekcie `Path` i zwracają nowy obiekt.
+
+```python
+path = Path('data/../data/users.csv')
+
+resolved = path.resolve()
+parent = path.parent
+absolute = path.absolute()
+```
+
+Te operacje zwracają obiekty `Path`. Nie zmieniają oryginalnego obiektu ani nie wykonują operacji modyfikujących pliki.
+
+### Operacje na filesystemie
+
+| Metoda | Efekt | Zmiana obiektu `Path`? |
+|-|-|-|
+| `mkdir()` | 	Tworzy katalog |	Nie |
+| `unlink()` | 	Usuwa plik lub symlink |	Nie |
+| `rmdir()` | 	Usuwa pusty katalog |	Nie |
+| `rename()` | 	Zmienia nazwę lub lokalizację |	Nie |
+| `replace()` | 	Zmienia nazwę/lokalizację, zastępując cel |	Nie |
+
+Przykład:
+
+```python
+path = Path('data/users.csv')
+renamed = path.rename('data/customers.csv')
+
+print(path)
+# data/users.csv
+
+print(renamed)
+# data/customers.csv
+
+print(path.exists())
+# False
+
+print(renamed.exists())
+# True
+```
+
+Zwróć uwagę na dwie rzeczy:
+- path nadal reprezentuje pierwotną ścieżkę, mimo że plik już pod nią nie istnieje.
+- renamed reprezentuje nową ścieżkę, pod którą znajduje się plik.
+
+### Właściwy model mentalny
+
+`Path` jest obiektem reprezentującym ścieżkę. Nie jest samym plikiem ani katalogiem.
+
+Dlatego:
+- operacja na obiekcie `Path` może zwrócić nowy obiekt;
+- operacja filesystemowa może zmienić rzeczywistość poza obiektem;
+- obiekt `Path` nie aktualizuje automatycznie swojej wartości, gdy zmienia się filesystem.
+
+To rozróżnienie jest ważniejsze niż ogólna reguła o niemutowalności `Path`.
+
+Korekta: `Path` nie powinien być opisywany jako obiekt, którego wszystkie operacje są niemutowalne w sensie braku efektów ubocznych. Sam obiekt nie jest modyfikowany, ale metody mogą mieć istotne efekty uboczne w filesystemie.
+
+### Najważniejszy wniosek architektoniczny
+
+Warto zapamiętać trzy poziomy:
+
+![three_separate_levels_of_path](_three_separate_levels_of_path.png)
+
+To rozdzielenie daje elastyczność, ale wymaga od programisty świadomego zarządzania stanem filesystemu i obsługi błędów.
+
+W kontekście przyszłych projektów Data Engineering jest to szczególnie istotne: ścieżka do pliku, istnienie pliku, dostępność pliku i możliwość odczytania jego zawartości to cztery różne kwestie. Nie należy traktować ich jako jednego warunku.
