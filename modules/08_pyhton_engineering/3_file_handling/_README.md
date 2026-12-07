@@ -740,7 +740,7 @@ Metoda decode() należy do typu bytes.
 
 Ten sam znak może być reprezentowany przez różną liczbę bajtów, zależnie od kodowania.
 
-Przykład UTF-8:
+1 Przykład UTF-8:
 
 ```python
 text = 'Aą€'
@@ -754,6 +754,16 @@ print(encoded)
 # 6
 # b'A\xc4\x85\xe2\x82\xac'
 ```
+
+2 Przykład:
+
+```python
+'ą€'.encode('utf-8') # b'\xc4\x85\xe2\x82\xac'
+```
+
+To 5 bajtów:
+- ą → 2 bajty: b'\xc4\x85'
+- € → 3 bajty: b'\xe2\x82\xac'
 
 ### 23.4 Encoding errors
 
@@ -1094,3 +1104,149 @@ with path.open('r', encoding='utf-8') as file:
 To rozdzielenie daje elastyczność, ale wymaga od programisty świadomego zarządzania stanem filesystemu i obsługi błędów.
 
 W kontekście przyszłych projektów Data Engineering jest to szczególnie istotne: ścieżka do pliku, istnienie pliku, dostępność pliku i możliwość odczytania jego zawartości to cztery różne kwestie. Nie należy traktować ich jako jednego warunku.
+
+## 28.`Path.samefile()`
+Dotychczas porównywaliśmy obiekty `Path` przez `==`. Wiemy już, że porównanie ścieżek nie musi oznaczać, że wskazują one na ten sam plik.
+
+`samefile()` sprawdza, czy dwie ścieżki wskazują na ten sam obiekt filesystemu.
+
+Przykład:
+
+```python
+from pathlib import Path
+
+path1 = Path('data/users.csv')
+path2 = Path('data/../data/users.csv')
+
+print(path1 == path2)
+print(path1.samefile(path2))
+```
+
+### Ważne rozróżnienie
+
+| Operacja | Wymaga istnienia ścieżki? | Co sprawdza? |
+|-|-|-|
+| path1 == path2 | Nie | Reprezentację ścieżek |
+| path1.exists() | Nie | Istnienie |
+| path1.samefile(path2) | Tak | Tożsamość obiektów filesystemu |
+
+**Najważniejszy wniosek: `samefile()` nie jest bezpiecznym odpowiednikiem `==` dla dowolnych ścieżek. To operacja filesystemowa, która może zgłosić wyjątek.**
+
+## 29 `Path.stat()` and file metadata
+
+### 29.1 `Path.stat()`
+
+`Path.stat()` zwraca obiekt `os.stat_result` zawierający metadane wpisu filesystemu.
+
+Przykładowe właściwości:
+
+| Atrybut |	Znaczenie |
+|-|-|
+| `st_size` |	Rozmiar w bajtach |
+| `st_mtime` |	Czas ostatniej modyfikacji |
+| `st_ctime` |	Czas zmiany metadanych lub utworzenia — zależnie od systemu |
+| `st_mode` |	Informacje o typie i uprawnieniach |
+
+Przykład:
+
+```python
+from pathlib import Path
+
+path = Path('data/users.csv')
+metadata = path.stat()
+
+print(metadata.st_size)
+print(metadata.st_mode)
+```
+
+`stat()` wykonuje rzeczywistą operację filesystemową. Jeśli ścieżka nie istnieje, może zgłosić `FileNotFoundError`.
+
+### 29.2 file metadata
+
+Metadata nie jest snapshotem zawartości
+
+```python
+metadata = path.stat()
+
+path.write_text('Python Engineering', encoding='utf-8')
+print(metadata.st_size)
+print(path.stat().st_size)
+# 6
+# 18
+```
+
+Pierwszy `stat()` zwrócił metadane sprzed modyfikacji. Drugi pobiera je ponownie.
+
+To ważne, ponieważ obiekt `os.stat_result` przechowuje wartości zwrócone podczas konkretnego wywołania `stat()`. Nie aktualizuje się automatycznie.
+
+
+## 30. `Path.read_text()` and `Path.write_text()`
+
+Dotychczas korzystaliśmy z:
+
+```python
+with open('data/users.txt', 'r', encoding='utf-8') as file:
+    content = file.read()
+```
+
+`pathlib` udostępnia również metody bezpośrednio na obiekcie `Path`:
+
+```python
+path = Path('data/users.txt')
+content = path.read_text(encoding='utf-8')
+```
+
+Analogicznie zapis:
+```python
+path.write_text('Python', encoding='utf-8')
+```
+
+Mechanizm
+
+| Metoda	| Działanie |	Zwraca |
+|-|-|-|
+| `read_text()` |	Odczytuje cały plik i dekoduje tekst	| `str` |
+| `write_text()` |	Koduje tekst i zapisuje do pliku	| Liczbę zapisanych znaków |
+| `read_bytes()` |	Odczytuje cały plik jako bajty	| `bytes` |
+| `write_bytes()` |	Zapisuje bajty	| Liczbę zapisanych bajtów |
+
+Istotne:
+
+- Metody samodzielnie otwierają i zamykają plik.
+- `write_text()` domyślnie zastępuje dotychczasową zawartość pliku.
+- `read_text()` odczytuje całą zawartość, nie udostępnia iteracji linia po linii.
+- encoding dotyczy operacji tekstowych, nie binarnych.
+
+## 31. `Path.read_bytes()` and `Path.write_bytes()`
+
+Przechodzimy do binarnych operacji I/O przez `pathlib`.
+
+Dotychczas:
+
+```python
+content = path.read_text(encoding='utf-8')
+```
+
+Teraz:
+
+```python
+data = path.read_bytes()
+```
+
+Różnica:
+- `read_text()` odczytuje bajty i dekoduje je do `str`.
+- `read_bytes()` zwraca surowe bajty jako `bytes`.
+- `write_bytes()` zapisuje obiekt `bytes` bez kodowania tekstowego.
+
+Przykład:
+
+```python
+path = Path('data/sample.bin')
+
+result = path.write_bytes(b'Python')
+
+print(result)             # 6
+print(path.read_bytes())  # b'Python'
+```
+
+**Nie podajemy `encoding`, ponieważ operacje binarne nie wykonują kodowania ani dekodowania tekstu.**

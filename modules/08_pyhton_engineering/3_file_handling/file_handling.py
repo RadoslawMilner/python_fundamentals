@@ -1096,3 +1096,172 @@ Path('data/../data/users.csv') != Path('data/users.csv')
 # 4. Czy resolve() zmienia oryginalny obiekt path?
 # Oryginalny path pozostaje bez zmian.
 # resolve() zwraca nowy obiekt Path.
+
+## EXERCISE 158 — Path.samefile()
+# Filesystem:
+
+# project/
+# └── data/
+#     └── users.csv
+
+# Current working directory: /home/user/project.
+
+from pathlib import Path
+
+path1 = Path('data/users.csv')
+path2 = Path('data/../data/users.csv')
+path3 = Path('data/missing.csv')
+
+# 1. Jakie wartości zostaną wypisane?
+print(path1 == path2)         # False
+print(path1.samefile(path2))  # True
+
+print(path1 == path3)         # False
+print(path1.samefile(path3))  # Traceback (most recent call last):
+  # ...
+# FileNotFoundError: [Errno 2] No such file or directory: 'data/missing.csv'
+
+# 2. Czy samefile() wymaga, aby wskazywane ścieżki istniały?
+# Tak. samefile() wymaga, aby obie ścieżki wskazywały na istniejące obiekty filesystemu.
+# W przeciwnym wypadku metoda może zgłosić OSError, jeśli którejkolwiek ze ścieżek nie można ustalić.
+
+# 3. Czy samefile() porównuje tekstową reprezentację ścieżek, czy tożsamość obiektów filesystemu?
+# Porównuje tożsamość obiektów filesystemu, a nie tekstową reprezentację ścieżek. W praktyce Python wykorzystuje mechanizm os.path.samefile().
+# Na systemach POSIX porównanie opiera się na identyfikatorach urządzenia i inode (st_dev, st_ino).
+# Dlatego dwie różne ścieżki mogą wskazywać na ten sam plik.
+# Przykładowo:
+# - ścieżki zawierające ..;
+# - ścieżki prowadzące przez symlinki;
+# - hard linki.
+
+# 4. Jakiego wyjątku możemy się spodziewać przy porównywaniu istniejącej ścieżki z nieistniejącą?
+# FileNotFoundError exception (To podklasa OSError) occurs if EITHER no such file/dir.
+
+## EXERCISE 159 — Path.stat() and file metadata
+
+# system POSIX (macOS/Linux); plik data/users.csv istnieje; zawartość pliku to dokładnie: 'Python'; plik nie zawiera końcowego znaku nowej linii.
+
+from pathlib import Path
+
+path = Path('data/users.csv')
+
+metadata = path.stat()
+
+# 1. Jakie wartości zostaną wypisane?
+print(metadata.st_size)                                           # 6
+print(len(path.read_text(encoding='utf-8')))                      # 6
+print(metadata.st_size == len(path.read_text(encoding='utf-8')))  # True
+print(path.is_file())                                             # True
+
+# 2. Dlaczego st_size i len(read_text()) mogą zwracać różne wartości?
+# A. Bajty ≠ znaki
+# |-> W UTF-8: ą zajmuje 2 bajty oraz € zajmuje 3 bajty.
+# B. Kodowanie
+# |-> Rozmiar pliku na filesystemie jest wyrażony w bajtach. read_text() dekoduje bajty do obiektu str.
+# Nie ma więc gwarancji, że liczba bajtów będzie równa liczbie znaków.
+
+# 3. Czy st_size mierzy liczbę znaków, czy liczbę bajtów?
+# bajtów
+
+# 4. Czy stat() i read_text() wykonują tę samą kategorię operacji?
+# - stat()      | Filesystem metadata operation | Pobiera metadane wpisu
+# - read_text() |	File content I/O              | Odczytuje i dekoduje zawartość pliku
+
+## EXERCISE 160 - Path.read_text() and Path.write_text()
+
+# data/ istnieje ; users.txt początkowo zawiera Ruby ; Używamy UTF-8.
+
+from pathlib import Path
+
+path = Path('data/users.txt')
+
+result = path.write_text('Python\ną', encoding='utf-8')
+
+# 1. Jakie wartości zostaną wypisane?
+print(result)                               # 8
+print(path.stat().st_size)                  # 9
+
+content = path.read_text(encoding='utf-8')
+
+print(repr(content))                        # Python\ną
+print(len(content))                         # 8
+print(len(content.encode('utf-8')))         # 9
+
+# 2. Dlaczego result nie będzie równy path.stat().st_size?
+# - write_text() zwraca liczbę zapisanych znaków.
+# - stat().st_size zwraca rozmiar pliku w bajtach.
+
+# 3. Czy write_text() dopisuje tekst do istniejącej zawartości, czy ją zastępuje?
+# write_text() zastępuje istniejącą zawartość pliku. Nie jest to odpowiednik trybu a (append).
+
+# 4. Czy read_text() zwraca str, czy bytes?
+# str
+
+## EXERCISE 161 — Path.read_bytes() and Path.write_bytes()
+
+from pathlib import Path
+
+path = Path('data/sample.bin')
+
+result = path.write_bytes('ą€'.encode('utf-8'))
+
+data = path.read_bytes()
+
+# 1. Jakie wartości zostaną wypisane?
+print(result)                              # 5
+print(data)                                # b'\xc4\x85\xe2\x82\xac'
+print(len(data))                           # 5
+print(len(data.decode('utf-8')))           # 2
+print(type(data).__name__)                 # atrybut __name__ z obiektu reprezentującego typ: bytes
+print(type(data.decode('utf-8')).__name__) # atrybut __name__ z obiektu reprezentującego typ: str
+
+# 2. Dlaczego result jest równy len(data)?
+# - write_bytes() zwraca liczbę zapisanych bajtów.
+# - read_bytes() zwraca bytes.
+# - len(bytes) zwraca liczbę bajtów.
+
+# 3. Czy write_bytes() zastępuje istniejącą zawartość pliku?
+# tak
+
+# 4. Czy read_bytes() wykonuje jakiekolwiek automatyczne dekodowanie?
+# nie
+
+# 5. Jaka jest zasadnicza różnica między read_bytes() a read_text() na poziomie operacji I/O?
+# - read_bytes() zwraca bajty bez dekodowania.
+# - read_text() odczytuje bajty i dekoduje je zgodnie z podanym encodingiem.
+
+## EXERCISE 162 — Path.open() vs open()
+
+# - data/sample.txt zawiera Python;
+# - plik istnieje;
+# - kod wykonuje się w katalogu project.
+
+from pathlib import Path
+
+path = Path('data/sample.txt')
+
+with open(path, 'r', encoding='utf-8') as file1:
+    content1 = file1.read()
+
+with path.open('r', encoding='utf-8') as file2:
+    content2 = file2.read()
+
+# 1. Jakie wartości zostaną wypisane?
+print(content1 == content2) # True
+print(type(file1).__name__) # TextIOWrapper
+print(type(file2).__name__) # TextIOWrapper
+print(file1.closed) # True
+print(file2.closed) # True
+print(path.exists()) # True
+
+# TextIOWrapper to klasa obiektu tekstowego, który obsługuje m.in. kodowanie i dekodowanie danych oraz operacje tekstowe.
+
+# 2. Czy open() akceptuje obiekt Path, czy wyłącznie string?
+# Oba: string, jak i obiekty implementujące protokół os.PathLike, w tym pathlib.Path.
+
+# 3. Czy Path.open() zwraca inny rodzaj obiektu plikowego niż open()?
+# Nie. W obu przypadkach otrzymujemy obiekt TextIOWrapper dla otwierania tekstowego.
+
+# 4. Dlaczego oba obiekty plikowe są zamknięte w momencie wykonywania print()?
+# Po opuszczeniu bloku with kontekst manager zamyka plik
+
