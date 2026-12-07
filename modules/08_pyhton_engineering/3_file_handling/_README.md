@@ -1075,7 +1075,21 @@ Korekta: `Path` nie powinien być opisywany jako obiekt, którego wszystkie oper
 
 Warto zapamiętać trzy poziomy:
 
-![three_separate_levels_of_path](_three_separate_levels_of_path.png)
+1. Path: lokalizacja - Gdzie coś może się znajdować?
+```python
+path = Path('data/users.csv')
+```
+
+2. Filesystem: rzeczywistość - Czy coś istnieje? Jaki jest stan zasobu?
+```python
+path.exists()path.is_file()
+```
+
+3. File object: otwarty zasób - Czy mogę czytać lub zapisywać dane?
+```python
+with path.open('r', encoding='utf-8') as file:
+    content = file.read()
+```
 
 To rozdzielenie daje elastyczność, ale wymaga od programisty świadomego zarządzania stanem filesystemu i obsługi błędów.
 
