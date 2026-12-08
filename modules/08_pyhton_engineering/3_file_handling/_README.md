@@ -463,6 +463,8 @@ Jeżeli plik zawierał `Python`, wynik będzie `Rubyhon`.
 
 Istotna uwaga: **tryb append gwarantuje dopisywanie na końcu, nawet jeśli pozycja strumienia została zmieniona. To nie jest zwykłe nadpisywanie w aktualnej pozycji, jak w `r+`.**
 
+Zatem: `seek()` nie zmienia trybu otwarcia pliku. To dwa niezależne mechanizmy — pozycjonowanie strumienia i semantyka operacji zapisu.
+
 ## 17. Czym jest buforowanie (buffering)?
 
 Wyobraź sobie zapis danych do pliku:
@@ -1250,3 +1252,184 @@ print(path.read_bytes())  # b'Python'
 ```
 
 **Nie podajemy `encoding`, ponieważ operacje binarne nie wykonują kodowania ani dekodowania tekstu.**
+
+## 32. `Path.touch()`
+
+Tworzy plik, jeśli jeszcze nie istnieje. Jeśli plik już istnieje, domyślnie aktualizuje jego czas ostatniego dostępu i modyfikacji (zgodnie z zachowaniem systemu).
+
+Sygnatura:
+
+```python
+Path.touch(mode=0o666, exist_ok=True)
+```
+
+Istotne parametry:
+- `exist_ok=True` — nie zgłasza wyjątku, jeśli plik już istnieje.
+- `exist_ok=False` — zgłasza `FileExistsError`, jeśli plik już istnieje.
+
+`touch()` nie służy do zapisywania treści. To operacja na filesystemie.
+
+## 33. Tworzenie brakujących katalogów nadrzędnych - `touch()` & `write_text()`
+
+`touch()` nie tworzy brakujących katalogów.
+
+I nie jest to przypadkowe ograniczenie. Metody pathlib mają dość jasno rozdzielone odpowiedzialności:
+- `mkdir()` — tworzenie katalogów;
+- `touch()` — tworzenie pliku;
+- `write_text()` — zapis tekstu;
+- `write_bytes()` — zapis bajtów.
+
+Nie ma potrzeby, aby każda metoda samodzielnie tworzyła brakującą strukturę katalogów.
+
+#### Rozwiązanie: `mkdir(parents=True, exist_ok=True)`
+
+Nie musisz pisać wielu metod ani ręcznie tworzyć kolejnych poziomów katalogów.
+
+```python
+from pathlib import Path
+
+path = Path('data/archive/2026/sample.txt')
+
+path.parent.mkdir(parents=True, exist_ok=True)
+path.touch()
+```
+
+Pierwsza instrukcja tworzy całą strukturę katalogów:
+
+```
+data/
+└── archive/
+    └── 2026/
+```
+
+Druga tworzy plik.
+
+Ale można też użyć `write_text()`:
+
+```python
+path.parent.mkdir(parents=True, exist_ok=True)
+path.write_text('Python', encoding='utf-8')
+```
+
+W tym przypadku nie potrzebujesz `touch()`, ponieważ `write_text()` utworzy plik, jeśli go nie ma.
+
+### Dlaczego nie ma jednej metody robiącej wszystko?
+
+To kwestia separacji odpowiedzialności.
+
+Wyobraź sobie, że `write_text()` automatycznie tworzyłoby wszystkie katalogi nadrzędne. Literówka w ścieżce mogłaby utworzyć nieoczekiwaną strukturę katalogów zamiast szybko ujawnić błąd.
+
+Obecne API wymaga jawnej decyzji:
+
+```python
+path.parent.mkdir(parents=True, exist_ok=True)
+path.write_text('Python', encoding='utf-8')
+```
+
+Programista decyduje, czy brakująca struktura katalogów ma zostać utworzona.
+
+Warto zapamiętać idiom:
+
+```python
+path.parent.mkdir(parents=True, exist_ok=True)
+```
+
+To bardzo częsty wzorzec w Pythonie, szczególnie przy zapisywaniu plików wynikowych w pipeline'ach danych.
+
+### Można uzyskać dokładnie zachowanie VS Code
+
+W Pythonie wystarczy mała funkcja:
+
+```python
+from pathlib import Path
+
+def create_file(path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.touch()
+
+create_file(Path('data/archive/2026/sample.txt'))
+```
+
+Albo, jeśli chcemy od razu zapisać zawartość:
+
+```python
+def write_file(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding='utf-8')
+```
+
+W ten sposób tworzymy własną operację wyższego poziomu, która łączy kilka operacji filesystemowych.
+
+To właśnie robią często biblioteki i aplikacje: budują wygodniejsze abstrakcje na bazie bardziej elementarnych API.
+
+## 34. `Path.with_suffix()` and `Path.with_name()`
+
+Dotychczas poznaliśmy:
+- `.name` — nazwa ostatniego komponentu;
+- `.stem` — nazwa bez ostatniego suffixu;
+- `.suffix` — ostatni suffix;
+- `.parent` — katalog nadrzędny.
+
+Teraz dwie metody pozwalające utworzyć zmodyfikowaną ścieżkę. Nie mutuja sciezki na ktorej te metody sa wywolywane.
+
+### 34.1. `with_suffix()`
+
+Zwraca nowy obiekt `Path` z zastąpionym suffixem.
+
+```python
+path = Path('data/users.csv')
+new_path = path.with_suffix('.json')
+print(new_path)
+# data/users.json
+```
+
+### 34.2. `with_name()`
+
+Zwraca nowy obiekt `Path` z zastąpioną nazwą ostatniego komponentu.
+
+```python
+path = Path('data/users.csv')
+new_path = path.with_name('orders.csv')
+print(new_path)
+# data/orders.csv
+```
+
+Obie metody manipulują reprezentacją ścieżki. Nie zmieniają filesystemu.
+
+## 35. `Path.is_relative_to()` and `Path.relative_to()`
+
+Mamy dwie metody o podobnych nazwach, ale różnych odpowiedzialnościach.
+
+### 35.1. `is_relative_to()`
+
+Sprawdza, czy jedna ścieżka znajduje się logicznie wewnątrz drugiej.
+
+```python
+from pathlib import Path
+
+path = Path('/home/user/project/data/users.csv')
+print(path.is_relative_to('/home/user/project'))
+# True
+```
+
+Zwraca `True` lub `False`.
+
+### 35.2. `relative_to()`
+
+Zwraca ścieżkę względną względem wskazanej ścieżki bazowej.
+
+```python
+relative = path.relative_to('/home/user/project')
+print(relative)
+# data/users.csv
+```
+
+Jeśli ścieżka nie znajduje się wewnątrz wskazanej bazy, metoda zgłasza `ValueError`.
+
+**Ważne: obie metody analizują składnię ścieżek. Nie sprawdzają, czy pliki lub katalogi rzeczywiście istnieją.**
+
+| Metoda | Cel	| Filesystem |
+| `is_relative_to()` | Sprawdzenie relacji składniowej	| Nie |
+| `relative_to()` | Uzyskanie ścieżki względem przodka	| Nie |
+| `resolve()`	| Rozwiązanie ścieżki absolutnej i symlinków	| Tak |
+| `os.path.relpath()` | Obliczenie relatywnej ścieżki między lokalizacjami	| Nie |

@@ -1265,3 +1265,152 @@ print(path.exists()) # True
 # 4. Dlaczego oba obiekty plikowe są zamknięte w momencie wykonywania print()?
 # Po opuszczeniu bloku with kontekst manager zamyka plik
 
+## EXERCISE 163 — Path.touch()
+# - katalog data/ istnieje;
+# - sample.txt początkowo nie istnieje;
+# - existing.txt istnieje i zawiera Python.
+
+from pathlib import Path
+
+new_file = Path('data/sample.txt')
+existing_file = Path('data/existing.txt')
+
+result = new_file.touch()
+
+# 1. Jakie wartości zostaną wypisane?
+print(result)
+# None
+print(new_file.exists())
+# True
+print(new_file.is_file())
+# True
+print(new_file.stat().st_size)
+# 0
+
+existing_file.touch()
+
+print(existing_file.read_text(encoding='utf-8'))
+# Python
+
+try:
+    new_file.touch(exist_ok=False)
+except FileExistsError:
+    print('File already exists')
+# File already exists
+
+# 2. Co zwraca touch() po pomyślnym wykonaniu?
+# None
+
+# 3. Czy touch() zmienia zawartość istniejącego pliku?
+# Nie zmienia jej. touch() nie otwiera pliku w trybie zapisu i nie wykonuje truncation.
+
+# 4. Jaka jest różnica między exist_ok=True i exist_ok=False?
+# True	-> Aktualizuje znaczniki czasu, bez wyjątku
+# False	-> FileExistsError (jesli plik istnieje)
+
+# 5. Czy touch() utworzy również brakujący katalog nadrzędny data/?
+# touch() nie tworzy brakujących katalogów.
+
+## EXERCISE 164 - Path.open() with append mode
+
+# - data/log.txt istnieje.
+# - Początkowa zawartość: START\n.
+# - Kod wykonuje się w katalogu project.
+
+from pathlib import Path
+
+path = Path('data/log.txt')
+
+with path.open('a', encoding='utf-8') as file:
+# 1. Jakie wartości zostaną wypisane?
+    print(file.tell())      # 6
+    file.write('Python\n')
+    print(file.tell())      # 13
+    file.seek(0)
+    file.write('Ruby\n')
+    print(file.tell())      # 18
+
+print(repr(path.read_text(encoding='utf-8'))) # START\nPython\nRuby\n
+
+# 2. Dlaczego seek(0) nie powoduje nadpisania początku pliku w trybie a?
+# Append mode wymusza zapis na końcu pliku niezależnie od aktualnej pozycji ustawionej przez seek().
+# - seek() zmienia pozycję strumienia;
+# - append mode określa miejsce wykonywania zapisów.
+
+# 3. Czy tell() zwraca pozycję kursora, czy rozmiar pliku?
+# Zwraca aktualną pozycję strumienia (kursora), a nie rozmiar pliku jako osobną właściwość.
+
+# 4. Czy Path.open('a') zachowuje się inaczej niż open(path, 'a')?
+# Wybór API nie zmienia semantyki append mode.
+
+## EXERCISE 165 — Path.with_suffix() and Path.with_name()
+
+from pathlib import Path
+
+path = Path('data/archive/users.csv')
+
+suffix_path = path.with_suffix('.json')
+name_path = path.with_name('orders.csv')
+stem_path = path.with_stem('customers')
+
+# 1. Jakie wartości zostaną wypisane?
+print(path)                               # PosixPath('data/archive/users.csv')
+print(suffix_path)                        # PosixPath('data/archive/users.json')
+print(name_path)                          # PosixPath('data/archive/orders.csv')
+print(stem_path)                          # PosixPath('data/archive/customers.csv')
+
+print(path.exists())                      # False
+print(path == suffix_path)                # False
+print(path.parent == suffix_path.parent)  # True
+
+# 2. Czy with_suffix() i with_name() modyfikują oryginalny obiekt?
+# nie. 'tylko' zwracaja nowy
+
+# 3. Czy with_suffix('.json') zmienia również katalog nadrzędny?
+# nie.
+
+# 4. Jaka jest różnica między with_name() a with_stem()?
+# with name moze zmienic rozszerzenie
+
+# 5. Czy te metody wymagają, aby wskazywany plik istniał?
+# nie
+
+# IMPORTANT ! 
+# with_suffix() nie jest metodą do dowolnego przetwarzania rozszerzeń złożonych.
+# archive.tar.gz
+# -> suffix: .gz,
+# -> stem: archive.tar.
+
+
+## EXERCISE 166 — Path.is_relative_to() and Path.relative_to()
+
+from pathlib import Path
+
+base = Path('/home/user/project')
+path = Path('/home/user/project/data/users.csv')
+other = Path('/home/user/archive/users.csv')
+
+# 1. Jakie wartości zostaną wypisane?
+print(path.is_relative_to(base))  # True
+print(other.is_relative_to(base)) # False
+
+print(path.relative_to(base))     # data/users.csv
+
+try:
+    print(other.relative_to(base))
+except ValueError:
+    print('Path is outside base') # Path is outside base
+
+# 2. Czy is_relative_to() wykonuje rekurencyjne sprawdzanie filesystemu?
+# is_relative_to() nie wykonuje operacji filesystemowych.
+
+# 3. Czy relative_to() modyfikuje oryginalną ścieżkę?
+# relative_to() zwraca nowy obiekt Path. Oryginalny pozostaje bez zmian.
+
+# 4. Czy is_relative_to() i relative_to() automatycznie rozwiązują .. oraz symlinki? ORAZ 5. Dlaczego relative_to() zgłasza ValueError, zamiast zwracać ścieżkę z ../?
+
+# Obie metody operują na składni ścieżek. Nie wykonują automatycznie resolve().
+# Nawet jeśli po rozwiązaniu .. ścieżka prowadzi gdzie indziej, metoda nie wykonuje takiej analizy.
+
+# relative_to() nie jest metodą obliczającą dowolną relatywną ścieżkę między dwoma punktami.
+# Jeśli warunek nie jest spełniony, zgłasza ValueError.
