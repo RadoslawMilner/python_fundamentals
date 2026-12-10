@@ -1396,7 +1396,7 @@ print(new_path)
 
 Obie metody manipulują reprezentacją ścieżki. Nie zmieniają filesystemu.
 
-## 35. `Path.is_relative_to()` and `Path.relative_to()`
+## 35. `Path.is_relative_to()` and `Path.relative_to()` vs `Path.parents`
 
 Mamy dwie metody o podobnych nazwach, ale różnych odpowiedzialnościach.
 
@@ -1433,3 +1433,68 @@ Jeśli ścieżka nie znajduje się wewnątrz wskazanej bazy, metoda zgłasza `Va
 | `relative_to()` | Uzyskanie ścieżki względem przodka	| Nie |
 | `resolve()`	| Rozwiązanie ścieżki absolutnej i symlinków	| Tak |
 | `os.path.relpath()` | Obliczenie relatywnej ścieżki między lokalizacjami	| Nie |
+
+### 35.3. `Path.parents`
+
+Wcześniej poznaliśmy:
+
+```python
+path = Path('/home/user/project/data/archive/users.csv')
+
+print(path.parent)
+# /home/user/project/data/archive
+```
+
+`.parent` zwraca bezpośredni katalog nadrzędny.
+
+Natomiast `.parents` udostępnia sekwencję wszystkich przodków ścieżki.
+
+```python
+print(list(path.parents))
+```
+
+Wynik:
+
+```python
+[
+    PosixPath('/home/user/project/data/archive'),
+    PosixPath('/home/user/project/data'),
+    PosixPath('/home/user/project'),
+    PosixPath('/home/user'),
+    PosixPath('/home'),
+    PosixPath('/')
+]
+```
+
+Istotne:
+- `.parent` — jeden poziom wyżej.
+- `.parents` — wszystkie poziomy wyżej.
+- `.parents` jest sekwencją, a nie metodą.
+- Indeksowanie zaczyna się od najbliższego rodzica: `parents[0]`.
+
+### 35.4. Iterowanie po `.parents`
+
+`parents` jest sekwencją, a nie iteratorem ani generatorem.
+
+Dlatego:
+
+```python
+next(path.parents)
+```
+
+nie zadziała. Ale:
+
+```python
+for parent in path.parents:    print(parent)
+```
+
+działa, ponieważ sekwencja jest iterowalna.
+
+Możesz również uzyskać `iterator`:
+
+```python
+iterator = iter(path.parents)
+print(next(iterator))
+```
+
+To dokładnie ta sama różnica między `iterable` a `iterator`, którą poznaliśmy w Module 07.
