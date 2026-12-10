@@ -1498,3 +1498,8 @@ def process_csv_files(source: Path, destination: Path) -> int:
             counter += 1
 
     return counter
+
+source = Path('/Users/radoslawmilner/Desktop/python_fundamentals/project/data')
+destination = Path('output/csv')
+process_csv_files(source, destination)
+# 3
