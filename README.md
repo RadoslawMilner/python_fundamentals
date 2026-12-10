@@ -180,11 +180,13 @@ Opanowane:
 | Writing | (write, writelines, join)	| Ukończone |
 | Buffering | (buffering, flush, close)	| Ukończone |
 | Text | vs binary I/O	| Ukończone |
-| Encoding | / decoding UTF-8, ASCII	| Ukończone |
-| Encoding | / decoding errors	| Ukończone |
-| Context | manager i cleanup przy wyjątkach	Ukończone | koncepcyjnie |
+| Encoding | encoding / decoding UTF-8, ASCII	| Ukończone |
+| Encoding | encoding / decoding errors	| Ukończone |
+| Context | manager i cleanup przy wyjątkach	| Ukończone|
+| pathlib.Path | working with file paths |	Ukończone |
+| Operacje na filesystemie | working with file paths - duza porcja metod |	Ukończone |
 
-Ostatnio zakończyliśmy Exercise 145, a Exercise 146 wykorzystaliśmy do uzupełnienia wiedzy o zachowaniu file object podczas wyjątku.
+Ostatnio zakończyliśmy Exercise 168 — Filesystem Integration
 
 ## 6. Dodatkowe zasady
 - Python jest obecnie językiem, którego się uczę; Ruby pozostaje moim mocnym punktem odniesienia.
