@@ -1,7 +1,7 @@
 # Python Learning — Checkpoint v2
-Stan na: 02 grudnia 2026
+Stan na: 12 grudnia 2026
 
-Biezacy temat: Module 08 — file handling
+Biezacy temat: Module 08.4 JSON & Serialization
 
 ## 1. Profil i cel nauki
 Jestem Ruby on Rails Developerem z doświadczeniem w rozwijaniu dużych systemów, m.in. Decidim.
@@ -61,15 +61,6 @@ Nie przyspieszaj sztucznie postępów. Nie przechodź do kolejnego tematu, dopó
 | 09 |	Data Foundations	| Planned |
 | 10 |	Data Engineering	| Planned |
 | 11 |	Data Analysis	| Planned |
-
-Moduł 08 — plan szczegółowy
-1. Exceptions & Error Handling — ukończone podstawy
-2. Context Managers — ukończone podstawy
-3. File Handling - biezacy
-4. JSON & Serialization
-5. HTTP & APIs
-6. Logging
-7. Testing with pytest
 
 ## 4. Dotychczasowy progres - opanowane
 
@@ -147,7 +138,7 @@ Połączyłem je bez pośrednich list i podczas jednego przejścia obliczyłem:
 
 Wszystkie wyniki poprawne.
 
-Module 08 — Exceptions & Context Managers
+Module 08.1 Exceptions 
 - try, except.
 - else, finally.
 - Multiple exceptions.
@@ -159,6 +150,8 @@ Module 08 — Exceptions & Context Managers
 - Hierarchia wyjątków.
 - Kolejność handlerów — od najbardziej szczegółowego do najbardziej ogólnego.
 - Exception chaining: raise ... from ....
+
+Module 08.2 Context Managers
 - __cause__ i __context__.
 - czym jest context manager;
 - instrukcja with;
@@ -167,26 +160,34 @@ Module 08 — Exceptions & Context Managers
 - różnica między ręcznym zarządzaniem zasobami a with.
 - własne context managers.
 
-## 5. Biezący temat: file handling
-Opanowane:
+Module 08.3 File handling
+- Reprezentacja i manipulacja ścieżkami przez pathlib.
+- Otwieranie plików i zarządzanie ich lifecycle.
+- Tryby odczytu i zapisu.
+- Cursor management.
+- Text I/O i buffering.
+- Encoding / decoding.
+- Iteracja strumieniowa.
+- Przetwarzanie i walidacja rekordów.
+- Obsługa wyjątków.
+- Nested context managers.
 
-| Obszar |	Status |
-|-|-|
-| open |(), with, lifecycle pliku	| Ukończone |
-| File | modes (r, w, a, x, +, b, t)	| Ukończone |
-| Reading | (read, readline, readlines)	| Ukończone |
-| File | iteration i lazy reading	| Ukończone |
-| Cursor | (seek, tell)	| Ukończone |
-| Writing | (write, writelines, join)	| Ukończone |
-| Buffering | (buffering, flush, close)	| Ukończone |
-| Text | vs binary I/O	| Ukończone |
-| Encoding | encoding / decoding UTF-8, ASCII	| Ukończone |
-| Encoding | encoding / decoding errors	| Ukończone |
-| Context | manager i cleanup przy wyjątkach	| Ukończone|
-| pathlib.Path | working with file paths |	Ukończone |
-| Operacje na filesystemie | working with file paths - duza porcja metod |	Ukończone |
+## 5. Biezący temat: 
 
-Ostatnio zakończyliśmy Exercise 168 — Filesystem Integration
+### Module 08 — plan szczegółowy
+1. Exceptions & Error Handling — ukończone podstawy
+2. Context Managers — ukończone podstawy
+3. File Handling - ukończone podstawy
+4. JSON & Serialization - biezący
+5. HTTP & APIs
+6. Logging
+7. Testing with pytest
+
+#### Obecny Module 08.4 — JSON & Serialization
+
+Przejdziemy od pracy z tekstowymi plikami do strukturalnych danych.
+Poznamy serializację i deserializację, json.load(), json.dump(), json.loads() i json.dumps(), mapowanie typów Python ↔ JSON oraz obsługę błędów i ograniczeń formatu.
+To naturalny następny krok przed HTTP & APIs.
 
 ## 6. Dodatkowe zasady
 - Python jest obecnie językiem, którego się uczę; Ruby pozostaje moim mocnym punktem odniesienia.
