@@ -185,9 +185,17 @@ Module 08.3 File handling
 
 #### Obecny Module 08.4 — JSON & Serialization
 
-Przejdziemy od pracy z tekstowymi plikami do strukturalnych danych.
-Poznamy serializację i deserializację, json.load(), json.dump(), json.loads() i json.dumps(), mapowanie typów Python ↔ JSON oraz obsługę błędów i ograniczeń formatu.
-To naturalny następny krok przed HTTP & APIs.
+Zakres modułu:
+1. JSON fundamentals
+2. Python types ↔ JSON types
+3. json.dumps() i json.loads()
+4. json.dump() i json.load()
+5. Serialization i deserialization
+6. Formatting, indentation i sorting
+7. Encoding considerations
+8. Unsupported types i custom serialization
+9. Exceptions (JSONDecodeError, TypeError, itd.)
+10. Practical integration exercise
 
 ## 6. Dodatkowe zasady
 - Python jest obecnie językiem, którego się uczę; Ruby pozostaje moim mocnym punktem odniesienia.
