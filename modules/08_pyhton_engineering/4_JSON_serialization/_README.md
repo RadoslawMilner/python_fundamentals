@@ -249,7 +249,6 @@ print(type(data).__name__)
 - odczytuje i parsuje zawartość JSON;
 - zwraca natywną strukturę Pythona.
 
-
 ### 4.3. Porównanie czterech funkcji
 
 | Funkcja	| Wejście	| Wyjście |
@@ -258,3 +257,319 @@ print(type(data).__name__)
 | `loads()` |	JSON string	Python | object |
 | `dump()` |	Python object + file | Zapis do pliku |
 | `load()` |	File	| Python object |
+
+## 5. wyjątek: `JSONDecodeError`
+
+### 5.1. Atrybuty `JSONDecodeError`
+
+| Atrybut |	Znaczenie |
+|-|-|
+| `msg` |	Komunikat opisujący błąd parsowania |
+| `pos` |	Indeks znaku, przy którym parser wykrył błąd |
+| `lineno` |	Numer linii, w której wystąpił błąd |
+| `colno` |	Numer kolumny, w której wystąpił błąd |
+
+`pos` to pozycja w tekście JSON, w której parser napotkał problem.
+
+Dodatkowo:
+- `pos` jest indeksem liczonym od zera;
+- `lineno` i `colno` są liczone od jedynki.
+
+Przykładowo:
+
+```python
+except json.JSONDecodeError as error:
+    print(error.msg)
+    print(error.pos)
+    print(error.lineno)
+    print(error.colno)
+```
+
+### 5.2. Czy `json.dumps()` może zgłosić `JSONDecodeError`?
+
+W normalnym użyciu — nie -> Dlaczego? Spójrz na kierunek przepływu:
+
+![de_serialize_flow](de_serialize_flow.png)
+
+`JSONDecodeError` dotyczy parsowania JSON, czyli deserializacji.
+
+Przykład:
+
+```python
+json.loads('{"name": "Alice"')
+```
+
+Tutaj brakuje zamykającego nawiasu. Parser nie może zinterpretować dokumentu.
+
+Natomiast:
+
+```python
+json.dumps({'tags': {'python', 'data'}})
+```
+
+nie parsuje żadnego JSON. Próbuje zserializować Pythonowy obiekt. Problemem jest `set`, więc otrzymujemy `TypeError`.
+
+### 5.3. Czy `json.loads()` może zgłosić `TypeError`?
+
+Tak. I to jest ważny szczegół.
+
+`json.loads()` oczekuje argumentu typu:
+- `str`,
+- `bytes`,
+- `bytearray`.
+
+Przykładowo:
+
+```python
+json.loads('{"name": "Alice"}')  # OK
+json.loads(b'{"name": "Alice"}') # OK
+
+json.loads(123)                  # TypeError
+json.loads(None)                 # TypeError
+```
+
+Zauważ różnicę:
+
+```python
+json.loads('{"name": "Alice"')  # JSONDecodeError
+json.loads(123)                 # TypeError
+```
+
+W pierwszym przypadku argument ma odpowiedni typ, ale zawiera niepoprawny JSON.
+
+W drugim przypadku sam argument ma nieodpowiedni typ.
+
+To dokładnie analogia do wcześniejszej nauki:
+- `ValueError` — typ argumentu jest odpowiedni, ale jego wartość jest nieprawidłowa.
+- `TypeError` — operacja otrzymała argument nieodpowiedniego typu.
+
+### 5.4. Serialization vs deserialization errors
+
+Podsumujmy:
+
+| Operacja | Problem |	Wyjątek |
+|-|-|-|
+| `json.dumps()` |	`set` bez custom serializer |	`TypeError` |
+| `json.dumps()` |	`NaN` przy `allow_nan=False`	| `ValueError` |
+| `json.loads()` |	Niepoprawna składnia JSON	| `JSONDecodeError` |
+| `json.loads()` |	Argument typu `int` lub `None` | `TypeError` |
+
+Warto też zapamiętać:
+
+```python
+issubclass(json.JSONDecodeError, ValueError)  # True
+```
+
+`JSONDecodeError` dziedziczy po `ValueError`.
+
+### 5.5. Najważniejszy model mentalny
+
+Nie klasyfikuj wyjątków wyłącznie na podstawie nazwy funkcji. Patrz na to, jaka operacja jest wykonywana i co jest nieprawidłowe.
+- Serialization: Python → JSON.
+- Deserialization: JSON → Python.
+- `TypeError`: nieodpowiedni typ wejściowy lub nieobsługiwany obiekt.
+- `ValueError` / `JSONDecodeError`: nieprawidłowa wartość lub składnia.
+
+### Kluczowe jest:
+
+Rozróżnienie między poprawnym tekstem JSON a zwykłym tekstem, który Python potrafi zinterpretować jako wartość.
+
+`json.loads()` nie próbuje konwertować dowolnego tekstu na obiekt Pythona. Oczekuje tekstu zawierającego kompletną, poprawną składniowo wartość JSON.
+
+### 5.6. Przykłady:
+
+| Input | Poprawny JSON? | Wynik |
+|-|-|-|
+| `'string'` | 	Nie	| `JSONDecodeError` |
+| `''` | Nie | `JSONDecodeError` |
+| `'()'` | Nie | `JSONDecodeError` |
+| `'123'` | Tak | `123` `(int)` |
+| `'{}'` | Tak | `{}` `(dict)` |
+| `'[]'` | Tak | `[]` `(list)` |
+
+Dlaczego?
+
+JSON ma własną składnię i zestaw typów:
+- String: `"string"` — wymaga podwójnych cudzysłowów.
+- Number: `123`
+- Object: `{"name": "John"}`
+- Array: `[1, 2, 3]`
+- Boolean: `true`, `false`
+- Null: `null`
+
+Zatem
+
+```python
+json.loads('"string"')  # 'string'
+json.loads('123')       # 123
+json.loads('{}')        # {}
+json.loads('[]')        # []
+json.loads('null')      # None
+json.loads('true')      # True
+```
+
+Zwróć uwagę na pierwszy przykład: zewnętrzne apostrofy to delimitery stringa Pythona. Wewnątrz znajduje się tekst `"string"`, który zawiera wymagane przez JSON podwójne cudzysłowy.
+
+### Ważna konsekwencja
+
+JSON nie jest składnią Pythona.
+
+Przykładowo:
+
+```python
+json.loads('True')  # JSONDecodeError
+json.loads('None')  # JSONDecodeError
+json.loads('False') # JSONDecodeError
+```
+
+JSON wymaga odpowiednio `true`, `null` i `false`.
+
+Mechanizm: `json.loads()` uruchamia parser JSON. Parser sprawdza składnię wejściowego tekstu, a następnie buduje odpowiadającą jej strukturę danych Pythona. Nie wykonuje konwersji na zasadzie:
+
+`str` → `string`
+
+`123` → `int`
+
+ dla dowolnego tekstu.
+ 
+ Zwraca błąd, jeśli tekst nie spełnia gramatyki JSON.
+
+ ## 6. Unicode encoding
+
+```python
+data = {
+    'name': 'Radosław',
+    'city': 'Łódź',
+    'language': 'Python'
+}
+
+default_json = json.dumps(data)
+unicode_json = json.dumps(data, ensure_ascii=False)
+
+print(default_json)
+{
+    "name": "Rados\u0142aw",
+    "city": "\u0141\u00f3d\u017a",
+    "language": "Python"
+}
+print(unicode_json)
+{
+    "name": "Radosław",
+    "city": "Łódź",
+    "language": "Python"
+}
+```
+
+### 6.1. Czy oba wyniki są poprawnym JSON-em?
+
+Tak. Oba wywołania generują poprawny JSON i oba zachowują te same dane.
+
+Domyślnie ensure_ascii=True (nie False).
+
+```python
+default_json = json.dumps(data)
+```
+
+Przykładowy wynik:
+
+```python
+{
+    "name": "Rados\u0142aw",
+    "city": "\u0141\u00f3d\u017a",
+    "language": "Python"
+}
+```
+
+Natomiast:
+
+```python
+unicode_json = json.dumps(data, ensure_ascii=False)
+```
+
+Wynik:
+
+```JSON
+{
+    "name": "Radosław",
+    "city": "Łódź",
+    "language": "Python"
+}
+```
+
+Różni się reprezentacja tekstowa, nie wartości.
+
+### 6.2. Co oznacza `ensure_ascii`?
+
+Dokumentacja mówi: "All non-ASCII characters are escaped."
+
+Przy `ensure_ascii=True` znaki spoza ASCII są reprezentowane za pomocą sekwencji Unicode `\uXXXX`.
+
+Przykładowo:
+
+| Znak |	Unicode code point | JSON escape |
+|-|-|-|
+| `ł` |	U+0142 | `\u0142` |
+| `Ł` |	U+0141 | `\u0141` |
+| `ó` |	U+00F3 | `\u00f3` |
+| `ź` |	U+017A | `\u017a` |
+
+To nie jest zamiana znaków na znaki zapytania. To alternatywna reprezentacja tego samego znaku.
+
+Przykład:
+
+```python
+json.loads('"\\u0142"') == 'ł'
+# True
+```
+
+Parser JSON odczytuje sekwencję `\u0142` i odtwarza znak `ł`.
+
+### 6.3. A co z quotation mark, reverse solidus i control characters?
+
+Są to znaki, które wymagają escaping w składni JSON, niezależnie od wartości `ensure_ascii`.
+
+Przykłady:
+
+| Znak | 	Reprezentacja JSON |
+|-|-|
+| `"` |	`\"` |
+| `\`	| `\\` |
+| Newline |	`\n` |
+| Tab |	`\t` |
+| Carriage return |	`\r` |
+
+Dlaczego?
+
+JSON używa podwójnych cudzysłowów do delimitowania stringów.
+
+Przykładowo, taki JSON byłby niepoprawny:
+
+```JSON
+{"name": "John "Developer""}
+```
+
+Cudzysłowy wewnątrz wartości muszą zostać escaped:
+
+```JSON
+{"name": "John \"Developer\""}
+```
+
+Natomiast polskie znaki nie naruszają składni JSON. Nie wymagają escaping. `ensure_ascii=True` po prostu wybiera ich zapis w postaci sekwencji Unicode.
+
+### 6.4. Trzy różne poziomy, które warto rozdzielać
+
+1. Poziom 1 — Unicode
+
+Znak `ł` ma code point U+0142.
+
+2. Poziom 2 — JSON representation
+- `ensure_ascii=True`: `\u0142`
+- `ensure_ascii=False`: `ł`
+
+3. Poziom 3 — File encoding
+
+Przy zapisie pliku UTF-8 znak `ł` zostaje zapisany jako odpowiednie bajty UTF-8.
+
+`ensure_ascii` i `encoding='utf-8'` rozwiązują dwa różne problemy.
+
+Wniosek: `ensure_ascii` kontroluje sposób reprezentowania znaków Unicode w tekście JSON. Nie zmienia samych danych ani nie określa kodowania pliku.

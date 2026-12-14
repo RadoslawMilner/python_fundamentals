@@ -266,3 +266,153 @@ print(loaded_data is data)
 # - wyjście z bloku — __exit__();
 # - zamknięcie pliku.
 # json.load() nie zarządza lifecycle przekazanego mu pliku. Korzysta z niego, ale nie zamyka go.
+
+## Exercise 177 — JSONDecodeError
+
+import json
+
+invalid_json = '{"name": "Alice", "age": 30'
+
+try:
+    data = json.loads(invalid_json)
+except json.JSONDecodeError as error:
+    print(type(error).__name__)
+    print(error.msg)
+    print(error.pos)
+    print(error.lineno)
+    print(error.colno)
+
+# 1. Dlaczego ten JSON jest niepoprawny?
+# Brakuje zamykającego }.
+# Parser nie może zbudować kompletnego obiektu JSON.
+
+# 2. Jaki wyjątek zostanie zgłoszony?
+json.decoder.JSONDecodeError
+
+# 3. Czy JSONDecodeError jest podklasą ValueError?
+# tak
+
+## Exercise 178 — JSONDecodeError vs TypeError
+
+import json
+
+data = {
+    'name': 'Alice',
+    'tags': {'python', 'data'}
+}
+
+try:
+    json.dumps(data)
+except json.JSONDecodeError:
+    print('Invalid JSON')
+except TypeError:
+    print('Unsupported Python type')
+
+# 1. Który handler zostanie wykonany?
+# except TypeError
+
+# 2. Dlaczego JSONDecodeError nie zostanie przechwycony?
+# json.dumps() serializuje obiekt Pythona do JSON stringa. Nie parsuje wejściowego dokumentu JSON.
+# Nie ma więc w tym przypadku błędu składni JSON.
+
+## Exercise 178 — JSON + pathlib
+
+import json
+from pathlib import Path
+
+data = {
+    'transactions': [
+        {'id': 1, 'amount': 150.50, 'currency': 'EUR'},
+        {'id': 2, 'amount': 200.00, 'currency': 'USD'},
+        {'id': 3, 'amount': 75.25, 'currency': 'PLN'}
+    ],
+    'metadata': {
+        'total': 3,
+        'source': 'financial_api'
+    }
+}
+
+# Exercise 178.1 - Serialization
+
+def save_json(data, destination):
+    with open(destination, 'w', encoding='utf-8') as file:
+        result = json.dump(data, file, indent=4)
+
+    return result
+
+# Exercise 178.2 - Deserialization
+
+def load_json(source):
+    with open(source, 'r', encoding='utf-8') as file:
+        return json.load(file)
+
+# Exercise 178.3 - Verification
+
+destination = Path('data/transactions.json')
+
+result = save_json(data, destination)
+loaded_data = load_json(destination)
+
+print(result)               # None
+print(type(loaded_data))    # <class 'dict'>
+print(loaded_data == data)  # True
+print(loaded_data is data)  # False
+
+# Roznica:
+# - loaded_data == data jest True poniewaz sa zgodne wartosci
+# - loaded_data is data — są to dwa niezależne obiekty w pamięci. Deserializacja utworzyła nową strukturę.
+
+## Exercise 179 — JSON formatting - predict:
+
+import json
+
+data = {
+    'z': 10,
+    'a': 20,
+    'name': 'Python'
+}
+
+compact = json.dumps(data)
+formatted = json.dumps(data, indent=4)
+sorted_data = json.dumps(data, indent=4, sort_keys=True)
+
+# 1. Czy compact, formatted i sorted_data reprezentują te same dane?
+# tak
+
+# 2. Czy formatted zmienia oryginalny dict data?
+# nie
+
+# 3. W jakiej kolejności znajdą się klucze w sorted_data?
+# a, name, z
+
+# 4. Czy json.loads(formatted) == data zwróci True?
+# tak
+
+## Exercise 179 — Unicode encoding - predict:
+
+import json
+
+data = {
+    'name': 'Radosław',
+    'city': 'Łódź',
+    'language': 'Python'
+}
+
+default_json = json.dumps(data)
+unicode_json = json.dumps(data, ensure_ascii=False)
+
+print(default_json)
+{
+    "name": "Rados\u0142aw",
+    "city": "\u0141\u00f3d\u017a",
+    "language": "Python"
+}
+print(unicode_json)
+{
+    "name": "Radosław",
+    "city": "Łódź",
+    "language": "Python"
+}
+
+# Czy oba wywołania zwrócą poprawny JSON?
+# Różni się reprezentacja tekstowa, nie wartości.
