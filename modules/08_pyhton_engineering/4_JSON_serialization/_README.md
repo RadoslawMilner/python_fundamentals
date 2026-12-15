@@ -210,6 +210,20 @@ Mechanizm:
 
 Zwróć uwagę na `raise TypeError` — to ważne, ponieważ nie chcemy po cichu akceptować nieobsługiwanych typów.
 
+#### Jak działa `default=`
+
+Warto doprecyzować jedną rzecz: `default` nie jest callbackiem wywoływanym dla każdej wartości.
+
+Encoder najpierw próbuje obsłużyć wartość samodzielnie. Dopiero gdy napotka typ, którego nie obsługuje, wywołuje przekazaną funkcję.
+
+Przykład:
+
+| Wartość	| Obsługa |
+|-|-|
+| `'transaction'`	| Bezpośrednio przez JSON encoder |
+| `datetime(...)`	| Przez `serialize_custom()` |
+| Wynik `isoformat()` |	Ponownie przez JSON encoder jako `str` |
+
 ## 4. `json.dump()` and `json.load()`
 
 ### 4.1. `json.dump()`
@@ -573,3 +587,49 @@ Przy zapisie pliku UTF-8 znak `ł` zostaje zapisany jako odpowiednie bajty UTF-8
 `ensure_ascii` i `encoding='utf-8'` rozwiązują dwa różne problemy.
 
 Wniosek: `ensure_ascii` kontroluje sposób reprezentowania znaków Unicode w tekście JSON. Nie zmienia samych danych ani nie określa kodowania pliku.
+
+## 7. Identify exceptions
+
+### 7.1 Trailing comma
+
+```python
+{"name": "John",}
+```
+
+To jest poprawna składnia Pythona.
+
+Python dopuszcza trailing comma w strukturach takich jak dict, list, tuple i wywołania funkcji.
+
+Natomiast:
+
+```python
+json.loads('{"name": "John",}')
+```
+
+zwraca `JSONDecodeError`.
+
+Dlaczego?
+
+Ponieważ parser JSON nie parsuje składni Pythona. Parsuje tekst zgodnie ze specyfikacją JSON.
+
+W JSON po ostatnim elemencie obiektu nie może występować przecinek.
+
+Poprawny JSON:
+
+```JSON
+{
+    "name": "John"
+}
+```
+
+Niepoprawny JSON:
+
+```JSON
+{
+    "name": "John",
+}
+```
+
+Etap błędu: parsing / syntax validation.
+
+Parser odczytuje kolejne tokeny JSON i po przecinku oczekuje następnej pary klucz-wartość. Zamiast niej napotyka zamykający nawias `}`.

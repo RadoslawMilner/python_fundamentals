@@ -419,4 +419,106 @@ print(unicode_json)
 
 ## EXERCISE 181 - Unsupported types and custom serialization
 
-# EXERCISE 180.1 - Unsupported types and custom serialization
+# EXERCISE 180.1 - Prediction
+
+import json
+from datetime import datetime
+
+data = {
+    'name': 'transaction',
+    'created_at': datetime(2026, 12, 15, 14, 30)
+}
+
+json.dumps(data)
+
+# 1. Czy serializacja się powiedzie?
+# - Serializacja nie powiedzie się. -> Wyjątek: TypeError.
+# - datetime jest standardowym typem Pythona, ale nie należy do typów obsługiwanych domyślnie przez JSON encoder. Same: np. set, Path czy własnych instancji klas.
+
+# 2. Jaki wyjątek zostanie zgłoszony?
+# hmn, zgaduje ze powinien byc TypeError. Tak samo gdyby byl set.
+
+# 3. Dlaczego datetime sprawia problem, skoro jest standardowym typem Pythona?
+# poniewaz nie jest standardowym typem JSONa
+
+# EXERCISE 180.2 — Custom serialization
+
+def serialize_custom(value):
+    if isinstance(value, datetime):
+        return value.isoformat()
+
+    raise TypeError(f'Unsupported type: {type(value).__name__}')
+
+json.dumps(data, default=serialize_custom)
+
+# predict:
+'{ "name": "transaction", "created_at": "2026-12-15T14:30:00" }'
+
+# 1. Co dokładnie otrzymuje serialize_custom() jako argument?
+# wartosc: datetime(2026, 12, 15, 14, 30) nalezaca do klucza 'created_at'
+
+# 2. Czy funkcja zostanie wywołana dla name?
+# nie, poniewaz wartosc klucza name, jest natywnie obslugiwana przez parser do JSON
+
+# 3. Dlaczego na końcu funkcji znajduje się raise TypeError?
+# To zabezpieczenie przed przypadkową serializacją nieznanych typów.
+# Bez raise, Encoder potraktuje to None jako JSON null. To mogłoby prowadzić do cichej utraty informacji.
+# Dlatego jawne:    raise TypeError(...)     jest dobrym kontraktem.
+
+# EXERCISE 181 - JSON Error Handling - Prediction
+
+import json
+from pathlib import Path
+
+# A
+json.loads('{"name": "Radek",}')
+
+# B
+json.dumps({'tags': {'python', 'ruby'}})
+
+# C
+with open('missing.json', 'r', encoding='utf-8') as file:
+    data = json.load(file)
+
+# D
+json.loads('{"age": "thirty"}')
+
+# EXERCISE 181.1 — Identify exceptions
+
+# Dla każdego przypadku określ:
+# 1. Czy operacja zakończy się sukcesem?
+# A — fail - Trailing comma
+# B - fail - set
+# C - fail - missing file
+# D - success
+
+# 2. Jeśli nie, jaki wyjątek zostanie zgłoszony?
+# A - json.decoder.JSONDecodeError
+# B - TypeError
+# C - FileNotFoundError
+
+# 3. Na jakim etapie występuje problem?
+# A - parsing / syntax validation
+# B - serialization
+# C - wystąpi podczas próby otwarcia pliku, zanim json.load() zostanie wywołane.
+#     1. Python wykonuje open().
+#     2. System operacyjny próbuje odnaleźć plik.
+#     3. Plik nie istnieje.
+#     4. open() zgłasza FileNotFoundError.
+#     5. Blok with nie zostaje rozpoczęty.
+
+# EXERCISE 181.2 — Distinguish error categories
+
+# Dla przypadku: D:
+# 1. Dlaczego parser nie zgłasza błędu?
+# poniewaz wszystko jest zgodne. budowa obiektu. syntax.
+
+# 2. Kto powinien sprawdzić, czy age jest liczbą?
+# czlowiek, ktory zaimplementuje funkcje, obslugujaca taki przypadek mapowania oraz potencjalny handler
+
+# 3. Dlaczego walidacja danych powinna być oddzielona od parsowania JSON?
+# Rozdzielenie oznacza przede wszystkim odpowiedzialność:
+# - Parser odpowiada za poprawność składni JSON.
+# - Walidator kontraktu odpowiada za strukturę i typy.
+# - Logika biznesowa odpowiada za reguły domenowe.
+# Nie muszą to być trzy osobne moduły ani trzy osobne funkcje. To rozdzielenie logicznych odpowiedzialności.
