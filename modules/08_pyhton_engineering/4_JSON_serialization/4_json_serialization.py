@@ -39,7 +39,7 @@
 # 5. Załóżmy, że przesyłasz dane między aplikacją Rails i aplikacją Python. Dlaczego JSON jest użytecznym formatem wymiany danych między tymi systemami?
 # odpowiedź pytanie 4
 
-## Exercise 172 — Python json module, prediction:
+## EXERCISE 172 — Python json module, prediction:
 
 import json
 
@@ -84,7 +84,7 @@ print(data is deserialized)  # False
 
 # json.loads() tworzy nowy obiekt na podstawie tekstowej reprezentacji. Nie odzyskuje pierwotnego obiektu z pamięci.
 
-## Exercise 173 — Serialization is not identity preservation, predict:
+## EXERCISE 173 — Serialization is not identity preservation, predict:
 
 import json
 
@@ -146,7 +146,7 @@ serialized = json.dumps(data)
 # - zwrócenie kompletnego wyniku przez json.dumps().
 # Drugie nie nastąpi, jeśli wystąpi nieobsłużony TypeError.
 
-## Exercise 175 - 'default' parameter, predict:
+## EXERCISE 175 - 'default' parameter, predict:
 
 import json
 
@@ -183,7 +183,7 @@ print(serialized)
 # tylko dla obiektów, których serializator nie obsługuje domyślnie.
 # Nie jest to callback wykonywany dla każdego elementu struktury.
 
-## Exercise 175 - sort_keys and indent, predict:
+## EXERCISE 175 - sort_keys and indent, predict:
 
 # json.dumps() pozwala kontrolować format wynikowego JSON.
 
@@ -213,7 +213,7 @@ print(json.dumps(data, indent=4))
 # tak.
 
 
-## Exercise 176 — json.dump() and json.load(), predcit:
+## EXERCISE 176 — json.dump() and json.load(), predcit:
 
 import json
 
@@ -267,7 +267,7 @@ print(loaded_data is data)
 # - zamknięcie pliku.
 # json.load() nie zarządza lifecycle przekazanego mu pliku. Korzysta z niego, ale nie zamyka go.
 
-## Exercise 177 — JSONDecodeError
+## EXERCISE 177 — JSONDecodeError
 
 import json
 
@@ -292,7 +292,7 @@ json.decoder.JSONDecodeError
 # 3. Czy JSONDecodeError jest podklasą ValueError?
 # tak
 
-## Exercise 178 — JSONDecodeError vs TypeError
+## EXERCISE 178 — JSONDecodeError vs TypeError
 
 import json
 
@@ -315,7 +315,7 @@ except TypeError:
 # json.dumps() serializuje obiekt Pythona do JSON stringa. Nie parsuje wejściowego dokumentu JSON.
 # Nie ma więc w tym przypadku błędu składni JSON.
 
-## Exercise 178 — JSON + pathlib
+## EXERCISE 178 — JSON + pathlib
 
 import json
 from pathlib import Path
@@ -332,7 +332,7 @@ data = {
     }
 }
 
-# Exercise 178.1 - Serialization
+# EXERCISE 178.1 - Serialization
 
 def save_json(data, destination):
     with open(destination, 'w', encoding='utf-8') as file:
@@ -340,13 +340,13 @@ def save_json(data, destination):
 
     return result
 
-# Exercise 178.2 - Deserialization
+# EXERCISE 178.2 - Deserialization
 
 def load_json(source):
     with open(source, 'r', encoding='utf-8') as file:
         return json.load(file)
 
-# Exercise 178.3 - Verification
+# EXERCISE 178.3 - Verification
 
 destination = Path('data/transactions.json')
 
@@ -362,7 +362,7 @@ print(loaded_data is data)  # False
 # - loaded_data == data jest True poniewaz sa zgodne wartosci
 # - loaded_data is data — są to dwa niezależne obiekty w pamięci. Deserializacja utworzyła nową strukturę.
 
-## Exercise 179 — JSON formatting - predict:
+## EXERCISE 179 — JSON formatting - predict:
 
 import json
 
@@ -388,7 +388,7 @@ sorted_data = json.dumps(data, indent=4, sort_keys=True)
 # 4. Czy json.loads(formatted) == data zwróci True?
 # tak
 
-## Exercise 179 — Unicode encoding - predict:
+## EXERCISE 180 — Unicode encoding - predict:
 
 import json
 
@@ -416,3 +416,7 @@ print(unicode_json)
 
 # Czy oba wywołania zwrócą poprawny JSON?
 # Różni się reprezentacja tekstowa, nie wartości.
+
+## EXERCISE 181 - Unsupported types and custom serialization
+
+# EXERCISE 180.1 - Unsupported types and custom serialization
