@@ -121,7 +121,7 @@ print(deserialized['coordinates'] is data['coordinates'])
 # - Information loss — format nie zachował określonej informacji o oryginalnej reprezentacji.
 # - Type conversion — dane otrzymały inny typ po deserializacji.
 
-## Exercise 174 - Unsupported Python types, predict:
+## EXERCISE 174 - Unsupported Python types, predict:
 
 import json
 
@@ -332,7 +332,7 @@ data = {
     }
 }
 
-# EXERCISE 178.1 - Serialization
+## EXERCISE 178.1 - Serialization
 
 def save_json(data, destination):
     with open(destination, 'w', encoding='utf-8') as file:
@@ -340,13 +340,13 @@ def save_json(data, destination):
 
     return result
 
-# EXERCISE 178.2 - Deserialization
+## EXERCISE 178.2 - Deserialization
 
 def load_json(source):
     with open(source, 'r', encoding='utf-8') as file:
         return json.load(file)
 
-# EXERCISE 178.3 - Verification
+## EXERCISE 178.3 - Verification
 
 destination = Path('data/transactions.json')
 
@@ -419,7 +419,7 @@ print(unicode_json)
 
 ## EXERCISE 181 - Unsupported types and custom serialization
 
-# EXERCISE 180.1 - Prediction
+## EXERCISE 180.1 - Prediction
 
 import json
 from datetime import datetime
@@ -441,7 +441,7 @@ json.dumps(data)
 # 3. Dlaczego datetime sprawia problem, skoro jest standardowym typem Pythona?
 # poniewaz nie jest standardowym typem JSONa
 
-# EXERCISE 180.2 — Custom serialization
+## EXERCISE 180.2 — Custom serialization
 
 def serialize_custom(value):
     if isinstance(value, datetime):
@@ -465,7 +465,7 @@ json.dumps(data, default=serialize_custom)
 # Bez raise, Encoder potraktuje to None jako JSON null. To mogłoby prowadzić do cichej utraty informacji.
 # Dlatego jawne:    raise TypeError(...)     jest dobrym kontraktem.
 
-# EXERCISE 181 - JSON Error Handling - Prediction
+## EXERCISE 181 - JSON Error Handling - Prediction
 
 import json
 from pathlib import Path
@@ -483,7 +483,7 @@ with open('missing.json', 'r', encoding='utf-8') as file:
 # D
 json.loads('{"age": "thirty"}')
 
-# EXERCISE 181.1 — Identify exceptions
+## EXERCISE 181.1 — Identify exceptions
 
 # Dla każdego przypadku określ:
 # 1. Czy operacja zakończy się sukcesem?
@@ -507,7 +507,7 @@ json.loads('{"age": "thirty"}')
 #     4. open() zgłasza FileNotFoundError.
 #     5. Blok with nie zostaje rozpoczęty.
 
-# EXERCISE 181.2 — Distinguish error categories
+## EXERCISE 181.2 — Distinguish error categories
 
 # Dla przypadku: D:
 # 1. Dlaczego parser nie zgłasza błędu?
@@ -522,3 +522,5 @@ json.loads('{"age": "thirty"}')
 # - Walidator kontraktu odpowiada za strukturę i typy.
 # - Logika biznesowa odpowiada za reguły domenowe.
 # Nie muszą to być trzy osobne moduły ani trzy osobne funkcje. To rozdzielenie logicznych odpowiedzialności.
+
+## EXERCISE 182 — 
