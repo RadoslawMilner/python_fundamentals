@@ -523,4 +523,229 @@ json.loads('{"age": "thirty"}')
 # - Logika biznesowa odpowiada za reguły domenowe.
 # Nie muszą to być trzy osobne moduły ani trzy osobne funkcje. To rozdzielenie logicznych odpowiedzialności.
 
-## EXERCISE 182 — 
+## EXERCISE 182 — Practical JSON Processing
+
+# Scenario - transactions.json
+
+import json
+from pathlib import Path
+
+def process_transactions(source):
+    result = []
+    valid_currencies = {'EUR', 'USD', 'PLN'}
+
+    with open(source, 'r', encoding='utf-8') as file:
+        data = json.load(file)
+
+    for t in data['transactions']:
+        if type(t['id']) is not int:
+            continue
+        if type(t['amount']) not in (int, float):
+            continue
+        if t['currency'] not in valid_currencies:
+            continue
+
+        result.append(t)
+
+    return result
+
+source = Path('transactions.json')
+process_transactions(source)
+# [{'id': 1, 'amount': 150.5, 'currency': 'EUR'}, {'id': 2, 'amount': 200.0, 'currency': 'USD'}, {'id': 5, 'amount': 300.0, 'currency': 'PLN'}]
+
+## EXERCISE 183 — JSON Error Handling in Practice
+# - missing.json nie istnieje.
+# - invalid.json zawiera {"transactions": [}.
+# - valid.json zawiera poprawny JSON.
+
+import json
+from pathlib import Path
+
+def load_transactions(source):
+    try:
+        with open(source, 'r', encoding='utf-8') as file:
+            data = json.load(file)
+
+    except FileNotFoundError:
+        print('File not found')
+
+    except json.JSONDecodeError:
+        print('Invalid JSON')
+
+    else:
+        print('JSON loaded successfully')
+        return data
+
+    finally:
+        print('Loading finished')
+
+
+# A
+load_transactions(Path('missing.json'))
+
+# B
+load_transactions(Path('invalid.json'))
+
+# C
+load_transactions(Path('valid.json'))
+
+## EXERCISE 183.1 — Exception analysis — Prediction
+
+# Dla każdego przypadku określ:
+# 1. Który blok zostanie wykonany?
+# A: try, except FileNotFoundError, finally
+# B: try, except json.JSONDecodeError, finally
+# C: try, else, finally
+
+# 2. Jaki będzie output?
+# A: File not found
+# A: Loading finished
+
+# B: Invalid JSON
+# B: Loading finished
+
+# C: JSON loaded successfully
+# C: Loading finished
+
+# 3. Czy funkcja zwróci wartość? Jeśli tak, jaką?
+# A: Tak. None
+# B: Tak. None
+# C: Tak. data
+
+# 4. Czy finally wykona się we wszystkich przypadkach?
+# Tak
+
+## EXERCISE 183.2 — Exception hierarchy — Prediction
+
+# 1. Dlaczego FileNotFoundError i JSONDecodeError mogą być obsługiwane przez osobne except?
+# - FileNotFoundError — problem z dostępem do pliku.
+# - JSONDecodeError — problem z parsowaniem zawartości. Oznacza niepoprawną składnię JSON, a niekoniecznie niepoprawną wartość biznesową.
+
+# 2. Czy JSONDecodeError jest podklasą ValueError?
+# tak. poniewaz taki wyjatek objawia sie wtedy gdy sam json jest niepoprawnie skonstruowany. np. ma niewlasiciwe nawiasy. wiec cala wartosc tego jsona, jest nieprawidlowa.
+
+# 3. Co się stanie, jeżeli dodamy na początku:
+    # except Exception:
+        # print('Something went wrong')
+    # a dopiero później except FileNotFoundError i except json.JSONDecodeError?
+
+# output: Something went wrong.
+# Pierwszy handler przechwyci oba wyjątki, ponieważ oba dziedziczą po Exception.
+# Późniejsze handlery nie zostaną osiągnięte.
+
+# !!! IMPORTANT:
+# Kolejność handlerów except ma znaczenie.
+# Najpierw bardziej szczegółowe wyjątki, później bardziej ogólne.
+
+## EXERCISE 184 — Exception Propagation & Responsibility
+
+# Tym razem skupimy się na decyzji architektonicznej: gdzie powinien być obsługiwany wyjątek?
+
+# Scenario
+# Budujemy dwie funkcje:
+# - load_json() — odpowiada wyłącznie za odczyt i deserializację JSON.
+# - process_transactions() — wykorzystuje odczytane dane i wykonuje dalsze przetwarzanie.
+
+import json
+from pathlib import Path
+
+
+def load_json(source):
+    with open(source, 'r', encoding='utf-8') as file:
+        return json.load(file)
+
+
+def process_transactions(source):
+    try:
+        data = load_json(source)
+    except FileNotFoundError:
+        print('Source file not found')
+        return []
+    except json.JSONDecodeError:
+        print('Source contains invalid JSON')
+        return []
+
+    valid_currencies = {'EUR', 'USD', 'PLN'}
+    result = []
+
+    for transaction in data['transactions']:
+        if not isinstance(transaction['id'], int):
+            continue
+        if not isinstance(transaction['amount'], (int, float)):
+            continue
+        if transaction['currency'] not in valid_currencies:
+            continue
+
+        result.append(transaction)
+
+    return result
+
+## EXERCISE 184.1 - Prediction
+
+# Załóżmy trzy sytuacje:
+# - A: plik nie istnieje.
+# - B: plik zawiera niepoprawny JSON.
+# - C: JSON jest poprawny, ale rekord nie zawiera klucza currency.
+
+# Dla każdej sytuacji określ:
+# 1. Czy wyjątek zostanie obsłużony?
+# - A: Tak, przez handler: except FileNotFoundError
+# - B: Tak, przez handler: except json.JSONDecodeError:
+# - C: Nie ma obsługi dla wyjątku: KeyError
+
+# 2. Czy zostanie przechwycony przez process_transactions()?
+# - A: Tak
+# - B: Tak
+# - C: Nie
+
+# 3. Co zwróci funkcja lub jaki wyjątek opuści funkcję?
+# - A: []
+# - B: []
+# - C: KeyError
+
+## EXERCISE 184.2 — Architecture
+
+# 1. Dlaczego load_json() nie obsługuje wyjątków samodzielnie?
+# funkcja ta ma odczytać i zdeserializować JSON. Nie musi decydować, co aplikacja zrobi z błędem. load_json() nie musi znać szczegółów.
+
+# 2. Dlaczego process_transactions() obsługuje FileNotFoundError i JSONDecodeError?
+# Kontrakt tej funkcji zakłada, że brak pliku lub niepoprawny JSON oznacza brak możliwości przetworzenia transakcji, a jej odpowiedzią w takich sytuacjach jest pusta lista.
+
+# 3. Czy Twoim zdaniem KeyError z przypadku C powinien być obsłużony w process_transactions()? Uzasadnij decyzję.
+# ponownie. uwazam ze funkcja process_transactions powinna wywolywac funkcje odpowiadajace za walidacje. wsrod tych funkcji walidujacych dane, powinna znalezc sie taka,
+# ktora bedzie naturalnie obslugiwac (nie)poprawne waluty
+
+## EXERCISE 185 - Design a validation boundary
+
+# scenario:
+transaction = {
+    'id': 1,
+    'amount': 150.50,
+    'currency': 'EUR'
+}
+
+# Uwzględnij następujące przypadki:
+# 1. Brakuje klucza currency.
+# 2. id jest stringiem '1'.
+# 3. amount wynosi float('nan').
+# 4. currency wynosi 'XYZ'.
+
+## EXERCISE 185.1 - Assign responsibilities
+
+def has_required_fields(transaction):
+    # czy transakcja posiada wszystkie wymagane klucze: id, amount, currency
+    required_fields = {'id', 'amount', 'currency'}
+
+def has_valid_types(transaction):
+    # czy wartosci wymaganych kluczy transakcji sa wlasciwymi typami: 
+    # - id is int
+    # - amount is int or float
+    # - currency is str
+    ...
+
+def has_valid_values(transaction):
+    # czy wartosci wymaganych kluczy transakcji sa prawidlowe: 
+    # - amount jest skończoną liczbą;
+    # - amount >= 0.
+    # - currency belongs to or is in some defined set/collection
+    ...
