@@ -730,7 +730,7 @@ transaction = {
 # 3. amount wynosi float('nan').
 # 4. currency wynosi 'XYZ'.
 
-## EXERCISE 185.1 - Assign responsibilities
+# Assign responsibilities
 
 def has_required_fields(transaction):
     # czy transakcja posiada wszystkie wymagane klucze: id, amount, currency
