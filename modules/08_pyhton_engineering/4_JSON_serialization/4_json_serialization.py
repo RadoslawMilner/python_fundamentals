@@ -649,11 +649,9 @@ load_transactions(Path('valid.json'))
 import json
 from pathlib import Path
 
-
 def load_json(source):
     with open(source, 'r', encoding='utf-8') as file:
         return json.load(file)
-
 
 def process_transactions(source):
     try:
@@ -749,3 +747,173 @@ def has_valid_values(transaction):
     # - amount >= 0.
     # - currency belongs to or is in some defined set/collection
     ...
+
+## EXERCISE 186 - Validate transaction
+
+import math
+
+def validate_transaction(transaction):
+    valid_currencies = {'EUR', 'USD', 'PLN'}
+    errors = []
+
+    if 'id' not in transaction:
+        errors.append('Missing required field: id')
+    elif type(transaction['id']) is not int:
+        errors.append('Invalid value type for field: id')
+
+    if 'amount' not in transaction:
+        errors.append('Missing required field: amount')
+    elif type(transaction['amount']) not in (int, float):
+        errors.append('Invalid value type for field: amount')
+    elif not math.isfinite(transaction['amount']):
+        errors.append('Amount must be finite')
+    elif transaction['amount'] < 0:
+        errors.append('Amount must be non-negative')
+
+    if 'currency' not in transaction:
+        errors.append('Missing required field: currency')
+    elif not isinstance(transaction['currency'], str):
+        errors.append('Invalid value type for field: currency')
+    elif transaction['currency'] not in valid_currencies:
+        errors.append('Invalid currency')
+
+    return errors
+
+## EXERCISE 187 - Integrating Validation into Processing
+
+from pathlib import Path
+import math
+import json
+
+def process_transactions(source):
+    # load json
+    data = load_json(source)
+
+    # process transactions
+    # validate root structure
+
+    if type(data) is not dict:
+        raise ValueError('Root JSON structure must be dictionary')
+
+    if 'transactions' not in data:
+        raise ValueError('Missing required field: transactions')
+
+    if type(data['transactions']) is not list:
+        raise ValueError('Transactions must be a list')
+
+    valid_transactions = []
+    rejected_transactions = []
+
+    # iterate over transactions
+    for index, t in enumerate(data['transactions']):
+        if type(t) is not dict:
+            rejected_transactions.append(t)
+            continue
+
+        # validate transaction
+        errors = validate_transaction(t)
+
+        if len(errors == 0):
+            valid_transactions.append(t)
+        else:
+            details = {
+                'record_index': index,
+                'transaction': t,
+                'errors': result['errors']
+            }
+            rejected_transactions.append(details)
+
+    # aggregate results
+    return {
+        'valid_transactions': valid_transactions,
+        'rejected_transactions': rejected_transactions,
+        'summary': {
+            'total': len(data['transactions']),
+            'accepted': len(valid_transactions),
+            'rejected': len(rejected_transactions)
+        }
+    }
+
+source = Path('transactions.json')
+process_transactions(source)
+# {'valid_transactions': [{'id': 1, 'amount': 150.5, 'currency': 'EUR'}], 'rejected_transactions': [{'record_index': 1, 'transaction': {'id': 2, 'amount': 'invalid', 'currency': 'USD'}, 'errors': ['Invalid value type for field: amount']}, {'record_index': 2, 'transaction': {'id': 3, 'amount': 200, 'currency': 'XYZ'}, 'errors': ['Invalid currency']}, {'record_index': 3, 'transaction': {'id': 3, 'amount': 200, 'currency': 'XYZ'}, 'errors': ['Invalid currency']}, {'record_index': 4, 'transaction': {'id': 4, 'currency': 'PLN'}, 'errors': ['Missing required field: amount']}], 'summary': {'total': 5, 'accepted': 1, 'rejected': 4}}
+
+## EXERCISE 188 - Cross-record validation: Unique IDs
+
+# 1. Jakiej struktury danych użyjesz do przechowywania wcześniej napotkanych identyfikatorów?
+# kolekcji set
+
+# 2. W którym miejscu pętli powinieneś sprawdzać unikalność ID?
+# W process_transactions(), ponieważ ta funkcja zarządza iteracją i zna historię przetwarzania.
+# w innym przypadku musielibysmy przekazac argument do validate_transaction
+# Ale wtedy funkcja zaczyna odpowiadać za dwie różne rzeczy:
+# - poprawność pojedynczego rekordu;
+# - poprawność rekordu względem historii zbioru.
+
+# 3. Kiedy powinieneś dodać ID do struktury przechowującej identyfikatory?
+# nastepnie po dodaniu transakcji do prawidlowych jesli transakcja jest prawidlowa
+
+## EXERCISE 189 - Cross-record validation: Unique IDs (implementation)
+
+from pathlib import Path
+import math
+import json
+
+def process_transactions(source):
+    # load json
+    data = load_json(source)
+
+    # process transactions
+    # validate root structure
+
+    if type(data) is not dict:
+        raise ValueError('Root JSON structure must be dictionary')
+
+    if 'transactions' not in data:
+        raise ValueError('Missing required field: transactions')
+
+    if type(data['transactions']) is not list:
+        raise ValueError('Transactions must be a list')
+
+    seen_ids = set()
+    valid_transactions = []
+    rejected_transactions = []
+
+    # iterate over transactions
+    for index, t in enumerate(data['transactions']):
+        if type(t) is not dict:
+            rejected_transactions.append(t)
+            continue
+
+        # validate transaction
+        errors = validate_transaction(t)
+        has_valid_id = ('id' in t and type(t['id']) is int)
+
+        if has_valid_id and t['id'] in seen_ids:
+            errors.append('Duplicate transaction ID')
+
+        details = {
+            'record_index': index,
+            'transaction': t,
+            'errors': errors
+        }
+
+        if errors:
+            rejected_transactions.append(details)
+        else:
+            valid_transactions.append(t)
+            seen_ids.add(t['id'])
+
+        # aggregate results
+        return {
+            'valid_transactions': valid_transactions,
+            'rejected_transactions': rejected_transactions,
+            'summary': {
+                'total': len(data['transactions']),
+                'accepted': len(valid_transactions),
+                'rejected': len(rejected_transactions)
+            }
+        }
+
+source = Path('transactions.json')
+process_transactions(source)

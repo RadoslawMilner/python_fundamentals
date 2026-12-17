@@ -633,3 +633,12 @@ Niepoprawny JSON:
 Etap błędu: parsing / syntax validation.
 
 Parser odczytuje kolejne tokeny JSON i po przecinku oczekuje następnej pary klucz-wartość. Zamiast niej napotyka zamykający nawias `}`.
+
+## 8 Unikalność ID
+
+Najważniejsze zagadnienia z tego ćwiczenia:
+- walidacja pojedynczego rekordu vs walidacja całego zbioru;
+- `set` do kontroli unikalności;
+- `enumerate()` do uzyskiwania indeksów bez dodatkowego wyszukiwania;
+- propagacja wyjątków i granice odpowiedzialności funkcji;
+- agregowanie błędów walidacji.
