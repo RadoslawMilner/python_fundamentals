@@ -61,6 +61,7 @@ Nie przyspieszaj sztucznie postępów. Nie przechodź do kolejnego tematu, dopó
 | 09 |	Data Foundations	| Planned |
 | 10 |	Data Engineering	| Planned |
 | 11 |	Data Analysis	| Planned |
+| 12 |	Profiling	| Planned |
 
 ## 4. Dotychczasowy progres - opanowane
 
