@@ -942,3 +942,41 @@ data = {
 
 # 4. Czy po zastosowaniu default=str i późniejszym json.loads() odzyskamy pierwotne typy wszystkich wartości?
 # nie. zamiast tuple, otrzymamy list. zamiast datetime, otrzymamy str
+
+## Exercise 191 — object_pairs_hook
+
+# Możesz jednak użyć object_pairs_hook, który zamiast słownika otrzymuje listę par (key, value).
+
+payload = '{"id": 1, "amount": 100, "id": 2}'
+
+def inspect_pairs(pairs):
+    print(pairs)
+    return dict(pairs)
+
+data = json.loads(payload, object_pairs_hook=inspect_pairs)
+
+# 1. Co zostanie wyświetlone przez print(data) w pierwszym przykładzie?
+# Standardowy json.loads() zachowuje ostatnią wartość dla powtarzającego się klucza.
+# Pierwsze 'id': 1 zostaje zastąpione przez 'id': 2.
+
+# 2. Co otrzyma inspect_pairs() jako argument?
+[
+    ('id', 1),
+    ('amount', 100),
+    ('id', 2)
+]
+
+# To lista tuples, z których każda reprezentuje parę klucz–wartość.
+
+# Skąd tuple? Z kontraktu object_pairs_hook — dokumentacja określa argument jako listę par (key, value).
+# Nie musisz samodzielnie tworzyć tych krotek. 
+# Parser przekazuje je w tej postaci.
+
+# 3. Ile razy wystąpi klucz 'id' w przekazanej liście?
+# 2
+
+# 4. Dlaczego object_pairs_hook pozwala wykryć duplikaty, których nie da się już wykryć w zwykłym dict?
+# Ponieważ object_pairs_hook otrzymuje wszystkie pary przed przekształceniem ich w dict.
+
+# 5. Czy object_pairs_hook może być używany jednocześnie z object_hook? Jeśli tak, który ma pierwszeństwo?
+# docs mowi ze object_pairs_hook bierze priorytet

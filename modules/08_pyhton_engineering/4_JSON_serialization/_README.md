@@ -712,3 +712,20 @@ Dla zewnętrznego obiektu:
 - zwracamy oryginalny słownik.
 
 Istotna zasada: `object_hook` pozwala transformować słowniki podczas deserializacji, ale jeśli nie chcesz zmieniać danego obiektu, musisz go zwrócić.
+
+## 10. `object_pairs_hook`
+
+Standardowy parser JSON pozwala na powtarzające się klucze w obiekcie. Domyślnie zachowuje ostatnią wartość.
+
+```python
+import json
+
+payload = '{"id": 1, "amount": 100, "id": 2}'
+
+data = json.loads(payload)
+
+print(data)
+# {'id': 2, 'amount': 100}
+```
+
+Możesz jednak użyć `object_pairs_hook`, który zamiast słownika otrzymuje listę par `(key, value)`.
