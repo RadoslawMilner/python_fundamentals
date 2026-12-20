@@ -634,7 +634,7 @@ Etap błędu: parsing / syntax validation.
 
 Parser odczytuje kolejne tokeny JSON i po przecinku oczekuje następnej pary klucz-wartość. Zamiast niej napotyka zamykający nawias `}`.
 
-## 8 Unikalność ID
+## 8. Unikalność ID
 
 Najważniejsze zagadnienia z tego ćwiczenia:
 - walidacja pojedynczego rekordu vs walidacja całego zbioru;
@@ -642,3 +642,73 @@ Najważniejsze zagadnienia z tego ćwiczenia:
 - `enumerate()` do uzyskiwania indeksów bez dodatkowego wyszukiwania;
 - propagacja wyjątków i granice odpowiedzialności funkcji;
 - agregowanie błędów walidacji.
+
+## 9. `object_hook`
+
+`json.loads()` domyślnie zamienia każdy JSON object na Pythonowy dict. Parametr `object_hook` pozwala przechwycić ten etap i zwrócić inny obiekt.
+
+```python
+import json
+from datetime import datetime
+
+payload = '''
+{
+    "id": 1,
+    "created_at": {
+        "__type__": "datetime",
+        "value": "2026-12-17T10:30:00"
+    }
+}
+'''
+
+def decode_object(obj):
+    if obj.get('__type__') == 'datetime':
+        return datetime.fromisoformat(obj['value'])
+
+    return obj
+
+
+data = json.loads(payload, object_hook=decode_object)
+print(data)
+print(type(data))
+print(type(data['created_at']))
+```
+
+Wynik:
+- `type(data)` → `dict`
+- `type(data['created_at'])` → `datetime`
+
+### Ile razy wywoła się `decode_object()`?
+
+`object_hook` nie obsługuje wyłącznie typów, których JSON nie potrafi natywnie zdeserializować.
+
+Jest wywoływany dla każdego JSON object, który parser zamienia na `dict`.
+
+W naszym przykładzie są dwa obiekty:
+- zewnętrzny: `{"id": 1, "created_at": ...}`
+- wewnętrzny: `{"__type__": "datetime", "value": ...}`
+
+Funkcja zostanie więc wywołana dwa razy.
+
+### Kolejność przetwarzania
+
+Od wewnętrznego do zewnętrznego.
+
+Parser najpierw deserializuje zawartość zagnieżdżonego obiektu. Dopiero potem przekazuje gotowy słownik do `object_hook`.
+
+W efekcie:
+1. Wewnętrzny `dict` zostaje przekazany do `decode_object()`.
+2. Funkcja rozpoznaje znacznik i zwraca `datetime`.
+3. Zewnętrzny `dict` zostaje zbudowany z już przetworzonym `datetime`.
+4. Zewnętrzny `dict` trafia do `decode_object()`.
+
+### Dlaczego `return obj`?
+
+Ponieważ nie każdy JSON object ma reprezentować specjalny typ.
+
+Dla zewnętrznego obiektu:
+- nie ma znacznika `__type__`,
+- nie zachodzi konwersja,
+- zwracamy oryginalny słownik.
+
+Istotna zasada: `object_hook` pozwala transformować słowniki podczas deserializacji, ale jeśli nie chcesz zmieniać danego obiektu, musisz go zwrócić.
