@@ -943,40 +943,51 @@ data = {
 # 4. Czy po zastosowaniu default=str i późniejszym json.loads() odzyskamy pierwotne typy wszystkich wartości?
 # nie. zamiast tuple, otrzymamy list. zamiast datetime, otrzymamy str
 
-## Exercise 191 — object_pairs_hook
+## Exercise 191 — JSON serialization: round-trip with custom types
 
-# Możesz jednak użyć object_pairs_hook, który zamiast słownika otrzymuje listę par (key, value).
+import json
+from datetime import datetime
 
-payload = '{"id": 1, "amount": 100, "id": 2}'
+data = {
+    'id': 1,
+    'created_at': datetime(2026, 12, 21, 10, 30)
+}
 
-def inspect_pairs(pairs):
-    print(pairs)
-    return dict(pairs)
+def encode_custom(value):
+    if isinstance(value, datetime):
+        return {
+            '__type__': 'datetime',
+            'value': value.isoformat()
+        }
 
-data = json.loads(payload, object_pairs_hook=inspect_pairs)
+    raise TypeError(f'Unsupported type: {type(value).__name__}')
 
-# 1. Co zostanie wyświetlone przez print(data) w pierwszym przykładzie?
-# Standardowy json.loads() zachowuje ostatnią wartość dla powtarzającego się klucza.
-# Pierwsze 'id': 1 zostaje zastąpione przez 'id': 2.
 
-# 2. Co otrzyma inspect_pairs() jako argument?
-[
-    ('id', 1),
-    ('amount', 100),
-    ('id', 2)
-]
+def decode_custom(obj):
+    if obj.get('__type__') == 'datetime':
+        return datetime.fromisoformat(obj['value'])
 
-# To lista tuples, z których każda reprezentuje parę klucz–wartość.
+    return obj
 
-# Skąd tuple? Z kontraktu object_pairs_hook — dokumentacja określa argument jako listę par (key, value).
-# Nie musisz samodzielnie tworzyć tych krotek. 
-# Parser przekazuje je w tej postaci.
 
-# 3. Ile razy wystąpi klucz 'id' w przekazanej liście?
-# 2
+serialized = json.dumps(data, default=encode_custom)
+deserialized = json.loads(serialized, object_hook=decode_custom)
 
-# 4. Dlaczego object_pairs_hook pozwala wykryć duplikaty, których nie da się już wykryć w zwykłym dict?
-# Ponieważ object_pairs_hook otrzymuje wszystkie pary przed przekształceniem ich w dict.
+# 1. Jaki typ będzie miało deserialized['created_at']?
+# Typ: datetime.datetime — decode_custom() odtwarza obiekt za pomocą datetime.fromisoformat().
 
-# 5. Czy object_pairs_hook może być używany jednocześnie z object_hook? Jeśli tak, który ma pierwszeństwo?
-# docs mowi ze object_pairs_hook bierze priorytet
+# 2. Czy deserialized == data zwróci True?
+# True — wartości słownika są równoważne. datetime po round-trip zachowuje tę samą wartość.
+
+# 3. Czy deserialized is data zwróci True?
+# False — deserializacja tworzy nowe obiekty.
+
+# 4. Czy encode_custom() zostanie wywołane dla zewnętrznego słownika data?
+# wywołany tylko dla created_at, ponieważ zewnętrzny dict jest natywnie obsługiwany przez encoder.
+
+# 5. Czy decode_custom() zostanie wywołane dla zewnętrznego słownika po przetworzeniu zagnieżdżonego obiektu?
+# decode_custom(): wywołany dwukrotnie:
+# - najpierw dla wewnętrznego słownika reprezentującego datetime,
+# - następnie dla zewnętrznego słownika.
+
+# IMPORTANT !!! object_hook działa dla każdego obiektu JSON ({...}), a nie dla każdego elementu JSON. Nie jest wywoływany dla stringów, liczb, tablic, true, false ani null.

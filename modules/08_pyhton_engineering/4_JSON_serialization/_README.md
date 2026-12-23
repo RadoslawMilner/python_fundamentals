@@ -165,6 +165,10 @@ print(type(data['balance']).__name__)
 - parsuje jego zawartość;
 - tworzy odpowiadające struktury Pythona.
 
+**UWAGA: `json.loads()` zachowuje ostatnią wartość dla powtarzającego się klucza.**
+
+Np. Pierwsze `'id': 1` zostaje zastąpione przez `'id': 2`
+
 ### 3.3. Istotne rozróżnienie
 
 Nie myl tych funkcji:
@@ -728,4 +732,68 @@ print(data)
 # {'id': 2, 'amount': 100}
 ```
 
-Możesz jednak użyć `object_pairs_hook`, który zamiast słownika otrzymuje listę par `(key, value)`.
+Możesz jednak użyć `object_pairs_hook`, który zamiast `dict` otrzymuje listę par `(key, value)`.
+
+```python
+def inspect_pairs(pairs):
+    print(pairs)
+    return dict(pairs)
+
+
+data = json.loads(payload, object_pairs_hook=inspect_pairs)
+```
+
+### Co otrzyma `inspect_pairs()`?
+
+```python
+[
+    ('id', 1),
+    ('amount', 100),
+    ('id', 2)
+]
+```
+
+To lista tuples, z których każda reprezentuje parę klucz–wartość.
+
+Skąd tuple? Z kontraktu `object_pairs_hook` — dokumentacja określa argument jako listę par `(key, value)`. Nie musisz samodzielnie tworzyć tych tuples. Parser przekazuje je w tej postaci.
+
+### Dlaczego można wykryć duplikaty?
+
+Ponieważ `object_pairs_hook` otrzymuje wszystkie pary przed przekształceniem ich w `dict`.
+
+W zwykłym `dict`:
+
+```python
+dict([
+    ('id', 1),
+    ('amount', 100),
+    ('id', 2)
+])
+# {'id': 2, 'amount': 100}
+```
+
+Informacja o pierwszym wystąpieniu `'id'` zostaje utracona.
+
+Możemy więc wykorzystać `object_pairs_hook` do walidacji:
+
+```python
+def inspect_pairs(pairs):
+    result = {}
+
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f'Duplicate key: {key}')
+        result[key] = value
+
+    return result
+```
+
+### `object_pairs_hook` i `object_hook`
+Jeśli oba są ustawione, `object_pairs_hook` ma pierwszeństwo. `object_hook` nie zostanie wtedy wywołany.
+
+To istotne rozróżnienie:
+
+| Hook |	Otrzymuje |	Zastosowanie |
+|-|-|-|
+| `object_hook` |	`dict` |	Transformacja obiektów JSON |
+| `object_pairs_hook` |	tuples list `(key, value)` | Kontrola par przed utworzeniem słownika, np. wykrywanie duplikatów |
