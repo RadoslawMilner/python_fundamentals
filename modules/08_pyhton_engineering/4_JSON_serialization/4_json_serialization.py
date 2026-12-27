@@ -991,3 +991,98 @@ deserialized = json.loads(serialized, object_hook=decode_custom)
 # - następnie dla zewnętrznego słownika.
 
 # IMPORTANT !!! object_hook działa dla każdego obiektu JSON ({...}), a nie dla każdego elementu JSON. Nie jest wywoływany dla stringów, liczb, tablic, true, false ani null.
+
+## Exercise 192 — JSON Schema validation
+
+schema = {
+    'type': 'object',
+    'required': ['id', 'amount', 'currency'],
+    'properties': {
+        'id': {'type': 'integer'},
+        'amount': {'type': 'number'},
+        'currency': {
+            'type': 'string',
+            'enum': ['PLN', 'EUR', 'USD']
+        }
+    },
+    'additionalProperties': False
+}
+
+from jsonschema import validate
+
+transaction = {
+    'id': 1,
+    'amount': 150.50,
+    'currency': 'EUR'
+}
+
+validate(instance=transaction, schema=schema)
+
+# Oceń poniższe przypadki. Czy walidacja zakończy się sukcesem, czy ValidationError?
+# A: 
+{'id': 1, 'amount': 150.50, 'currency': 'EUR'} 
+# success
+
+# B:
+{'id': '1', 'amount': 150.50, 'currency': 'EUR'}
+# ValidationError due to id str
+
+# C:
+{'id': 1, 'amount': 150.50}
+# ValidationError due to lack of currency
+
+# D:
+{'id': 1, 'amount': 150.50, 'currency': 'GBP'}
+# ValidationError due to incorrect enum
+
+# E:
+{'id': 1, 'amount': 150.50, 'currency': 'EUR', 'status': 'pending'}
+# ValidationError due to extra property and additionalProperties: False
+
+# Dodatkowo:
+# 1. Czy required sprawdza obecność kluczy, czy również ich typy?
+# Sprawdza obecność kluczy. Typy definiuje properties.
+
+# 2. Czy additionalProperties: False oznacza, że wszystkie pola muszą być wymienione w required?
+# Odrzuca właściwości, których nie zdefiniowano w properties.
+# Ważne: pole może być zdefiniowane w properties, ale nie występować w required. Wtedy jest dozwolone, lecz opcjonalne.
+
+# 3. Czy JSON Schema może zastąpić walidację biznesową?
+# JSON Schema nie zastępuje reguł wymagających kontekstu, np. unikalności ID w całym zbiorze transakcji.
+
+## Exercise 193 — First practical use of jsonschema
+
+from jsonschema import validate, ValidationError
+
+transactions = [
+    {'id': 1, 'amount': 150.50, 'currency': 'EUR'},
+    {'id': '2', 'amount': 200, 'currency': 'PLN'},
+    {'id': 3, 'amount': 100, 'currency': 'GBP'},
+    {'id': 4, 'amount': 50, 'currency': 'USD', 'status': 'pending'},
+    {'id': 5, 'amount': 75}
+]
+
+def validate_transaction(transaction):
+    schema = {
+        'type': 'object',
+        'required': ['id', 'amount', 'currency'],
+        'properties': {
+            'id': {'type': 'integer'},
+            'amount': {'type': 'number'},
+            'currency': {
+                'type': 'string',
+                'enum': ['PLN', 'EUR', 'USD']
+            }
+        },
+        'additionalProperties': False
+    }
+
+    try:
+        validate(instance=transaction, schema=schema)
+        return True
+    except ValidationError:
+        return False
+
+for t in transactions:
+    validate_transaction(t)
+

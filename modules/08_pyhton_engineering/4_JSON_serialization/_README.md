@@ -797,3 +797,99 @@ To istotne rozróżnienie:
 |-|-|-|
 | `object_hook` |	`dict` |	Transformacja obiektów JSON |
 | `object_pairs_hook` |	tuples list `(key, value)` | Kontrola par przed utworzeniem słownika, np. wykrywanie duplikatów |
+
+## 11. JSON Schema validation
+
+Do tej pory rozdzielaliśmy trzy etapy:
+1. JSON parsing — czy tekst jest poprawnym JSON?
+2. Schema validation — czy struktura i typy danych odpowiadają kontraktowi?
+3. Business validation — czy wartości spełniają reguły biznesowe?
+
+3rd-party Pythonowa biblioteka `jsonschema` pozwala realizować drugi etap.
+
+`jsonschema` to implementacja standardu JSON Schema w Pythonie.
+
+Ważne rozróżnienie:
+| Element |	Rola |
+|-|-|
+| JSON | Format reprezentacji danych |
+| JSON | Schema	Standard opisu struktury i ograniczeń danych |
+| `jsonschema` | Pythonowa biblioteka implementująca ten standard |
+
+JSON Schema nie jest częścią Pythona ani modułu json.
+
+Standard pozwala opisać między innymi:
+- wymagane właściwości obiektu;
+- typy wartości;
+- dozwolone wartości;
+- minimalne i maksymalne wartości liczb;
+- ograniczenia długości stringów;
+- strukturę zagnieżdżonych obiektów i tablic;
+- dodatkowe lub niedozwolone właściwości.
+
+Dokumentacja:
+- [`jsonschema` — oficjalna dokumentacja biblioteki](https://python-jsonschema.readthedocs.io/en/stable/?utm_source=chatgpt.com)
+- [Understanding JSON Schema — dokumentacja standardu](https://json-schema.org/understanding-json-schema/reference?utm_source=chatgpt.com)
+
+### 3.1. Instalacja
+
+Jeśli korzystasz z virtual environment, najpierw aktywujesz środowisko, a następnie instalujesz pakiet.
+
+```Bash
+python3 -m venv path/to/venv
+source path/to/venv/bin/activate
+```
+
+Bibliotekę instaluje się przez `pip`:
+
+```Bash
+python3 -m pip install jsonschema
+```
+
+Użycie python -m pip jest praktyczne, ponieważ uruchamia pip powiązany z konkretną instalacją Pythona.
+
+Po instalacji:
+
+Przykładowy schemat:
+
+```python
+schema = {
+    'type': 'object',
+    'required': ['id', 'amount', 'currency'],
+    'properties': {
+        'id': {'type': 'integer'},
+        'amount': {'type': 'number'},
+        'currency': {
+            'type': 'string',
+            'enum': ['PLN', 'EUR', 'USD']
+        }
+    },
+    'additionalProperties': False
+}
+```
+
+Walidacja:
+
+```python
+from jsonschema import validate
+
+transaction = {
+    'id': 1,
+    'amount': 150.50,
+    'currency': 'EUR'
+}
+
+validate(instance=transaction, schema=schema)
+```
+
+Jeżeli dane są poprawne, funkcja kończy działanie bez zwracania wyniku (`None`).
+
+Jeżeli nie są poprawne, zgłasza `ValidationError`.
+
+**Istotne:** `validate()` sprawdza również poprawność samego schematu przed walidacją danych.
+
+Przy wielokrotnej walidacji z użyciem tego samego schematu można utworzyć validator bezpośrednio, zamiast za każdym razem ponownie sprawdzać schemat. 
+
+**Jest też jeden istotny szczegół:** `format` w JSON Schema nie zawsze oznacza automatyczną walidację formatu.
+
+W bibliotece `jsonschema` trzeba jawnie włączyć `FormatChecker`, a niektóre formaty wymagają dodatkowych zależności.
