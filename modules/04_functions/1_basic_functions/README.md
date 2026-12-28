@@ -4,7 +4,6 @@ To jeden z najważniejszych modułów. Zaczniemy budować kod w postaci niezale�
 
 ### Cele:
 - definiowanie funkcji,
-- parametry i argumenty,
 - return vs print,
 - lokalny i globalny scope,
 - mutability i przekazywanie obiektów,
@@ -27,30 +26,6 @@ Wywołanie:
 ```python
 greet()
 ```
-
-### Parameters vs arguments
-
-```python
-def greet(name):
-    print(f"Hello, {name}!")
-
-greet("Alex")
-```
-
-- name — parameter (parametr funkcji).
-- "Alex" — argument przekazany podczas wywołania.
-
-### Multiple parameters
-
-```python
-def calculate_total(price, quantity):
-    total = price * quantity
-    print(total)
-
-calculate_total(25, 4)
-```
-
-Funkcja może przyjmować wiele argumentów.
 
 ## 2. `return` vs `print`
 
