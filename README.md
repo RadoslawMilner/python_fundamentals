@@ -173,6 +173,20 @@ Module 08.3 File handling
 - Obsługa wyjątków.
 - Nested context managers.
 
+Module 08.4 — JSON & Serialization
+
+Zakres modułu:
+- JSON fundamentals
+- Python types ↔ JSON types
+- json.dumps() i json.loads()
+- json.dump() i json.load()
+- Serialization i deserialization
+- Formatting, indentation i sorting
+- Encoding considerations
+- Unsupported types i custom serialization
+- Exceptions (JSONDecodeError, TypeError, itd.)
+- Practical integration exercise
+
 ## 5. Biezący temat: 
 
 ### Module 08 — plan szczegółowy
@@ -183,20 +197,6 @@ Module 08.3 File handling
 5. HTTP & APIs
 6. Logging
 7. Testing with pytest
-
-#### Obecny Module 08.4 — JSON & Serialization
-
-Zakres modułu:
-1. JSON fundamentals
-2. Python types ↔ JSON types
-3. json.dumps() i json.loads()
-4. json.dump() i json.load()
-5. Serialization i deserialization
-6. Formatting, indentation i sorting
-7. Encoding considerations
-8. Unsupported types i custom serialization
-9. Exceptions (JSONDecodeError, TypeError, itd.)
-10. Practical integration exercise
 
 ## 6. Dodatkowe zasady
 - Python jest obecnie językiem, którego się uczę; Ruby pozostaje moim mocnym punktem odniesienia.
