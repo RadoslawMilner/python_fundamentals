@@ -893,3 +893,16 @@ Przy wielokrotnej walidacji z użyciem tego samego schematu można utworzyć val
 **Jest też jeden istotny szczegół:** `format` w JSON Schema nie zawsze oznacza automatyczną walidację formatu.
 
 W bibliotece `jsonschema` trzeba jawnie włączyć `FormatChecker`, a niektóre formaty wymagają dodatkowych zależności.
+
+### 3.2. Inspecting `ValidationError`
+
+Obiekt ValidationError udostępnia informacje. Przykładowe właściwości:
+
+| Property |	Znaczenie |
+|-|-|
+| `message` |	Komunikat błędu |
+| `validator` |	Naruszone ograniczenie, np. type, enum |
+| `validator_value` |	Wartość oczekiwana przez ograniczenie |
+| `instance` |	Wartość, która nie przeszła walidacji |
+| `path` |	Ścieżka do błędnej wartości w danych |
+| `schema_path` |	Ścieżka do ograniczenia w schemacie |

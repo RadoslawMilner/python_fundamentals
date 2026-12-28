@@ -1086,3 +1086,262 @@ def validate_transaction(transaction):
 for t in transactions:
     validate_transaction(t)
 
+## Exercise 194 — validate() vs iter_errors()
+
+from jsonschema import Draft202012Validator
+
+TRANSACTION_SCHEMA = {
+    'type': 'object',
+    'required': ['id', 'amount', 'currency'],
+    'properties': {
+        'id': {'type': 'integer'},
+        'amount': {'type': 'number'},
+        'currency': {
+            'type': 'string',
+            'enum': ['PLN', 'EUR', 'USD']
+        }
+    },
+    'additionalProperties': False
+}
+
+transaction = {
+    'id': 'abc',
+    'amount': '150',
+    'currency': 'GBP',
+    'status': 'pending'
+}
+
+def validate_transaction(transaction):
+    validator = Draft202012Validator(TRANSACTION_SCHEMA)
+    errors = validator.iter_errors(transaction)
+    return [error.message for error in errors]
+
+## Exercise 195 — Inspecting ValidationError
+
+from jsonschema import Draft202012Validator
+
+TRANSACTION_SCHEMA = {
+    'type': 'object',
+    'required': ['id', 'amount', 'currency'],
+    'properties': {
+        'id': {'type': 'integer'},
+        'amount': {'type': 'number'},
+        'currency': {
+            'type': 'string',
+            'enum': ['PLN', 'EUR', 'USD']
+        }
+    },
+    'additionalProperties': False
+}
+
+transaction = {
+    'id': 'abc',
+    'amount': '150',
+    'currency': 'GBP',
+    'status': 'pending'
+}
+
+def inspect_error(transaction):
+    validator = Draft202012Validator(TRANSACTION_SCHEMA)
+    errors = validator.iter_errors(transaction)
+    result = []
+    for error in errors:
+        error_dict = {
+            'message': error.message,
+            'validator': error.validator,
+            'instance': error.instance,
+            'path': list(error.path)
+        }
+        result.append(error_dict)
+    return result
+
+## Exercise 196 — Nested JSON validation and error paths
+
+from jsonschema import Draft202012Validator
+
+TRANSACTION_SCHEMA = {
+    'type': 'object',
+    'required': ['id', 'customer', 'items'],
+    'properties': {
+        'id': {'type': 'integer'},
+        'customer': {
+            'type': 'object',
+            'required': ['name', 'email'],
+            'properties': {
+                'name': {'type': 'string'},
+                'email': {'type': 'string'}
+            },
+            'additionalProperties': False
+        },
+        'items': {
+            'type': 'array',
+            'items': {
+                'type': 'object',
+                'required': ['product', 'quantity'],
+                'properties': {
+                    'product': {'type': 'string'},
+                    'quantity': {'type': 'integer'}
+                },
+                'additionalProperties': False
+            }
+        }
+    },
+    'additionalProperties': False
+}
+
+transaction = {
+    'id': 1,
+    'customer': {
+        'name': 'Alice',
+        'email': 123
+    },
+    'items': [
+        {'product': 'Keyboard', 'quantity': 1},
+        {'product': 'Mouse', 'quantity': '2'}
+    ]
+}
+
+# ta sama funkcja spelania wciaz kolejne zalozenia. zawdzieczamy to glownie dzieki poprawnie zbudowanej zagniezdzonej TRANSACTION_SCHEMA
+def inspect_error(transaction):
+    validator = Draft202012Validator(TRANSACTION_SCHEMA)
+    errors = validator.iter_errors(transaction)
+    result = []
+    for error in errors:
+        error_dict = {
+            'message': error.message,
+            'validator': error.validator,
+            'instance': error.instance,
+            'path': list(error.path)
+        }
+        result.append(error_dict)
+    return result
+# dla items, path: ['items', 1, 'quantity']
+# wynika to z drzewa:
+# - element items, reprezentuje klucz items w dict transaction. 
+# - element integer 1, reprezentuje drugi element listy items
+# - element quantity, reprezentuje wartosc klucza quntity, ktora jest nieprawidlowa
+# dlatego moze zawierac zarowno string jak i integer - po to aby wskazac precyzjnie na miejsce z ktorego wynika blad
+
+## Exercise 197 — JSON Processing Integration
+
+# 197.1. Input - Utwórz plik transactions.json
+
+transactions = {
+    "transactions": [
+        {"id": 1, "amount": 150.50, "currency": "EUR"},
+        {"id": 2, "amount": "200", "currency": "PLN"},
+        {"id": 3, "amount": -50, "currency": "USD"},
+        {"id": 4, "amount": 75, "currency": "GBP"},
+        {"id": 5, "amount": 300, "currency": "PLN", "status": "pending"},
+        {"id": 6, "amount": 500, "currency": "EUR"}
+    ]
+}
+
+import json
+from pathlib import Path
+
+source = Path('transactions.json')
+
+with open(source, 'w', encoding='utf-8') as file:
+    json.dump(transactions, file, indent=4)
+
+# got file: transactions.json
+
+# 197.2. Schema validation
+
+TRANSACTIONS_SCHEMA = {
+    'type': 'object',
+    'required': ['transactions'],
+    'properties': {
+        'transactions': {
+            'type': 'array',
+            'items': {
+                'type': 'object',
+                'required': ['id', 'amount', 'currency'],
+                'properties': {
+                    'id': {'type': 'integer'},
+                    'amount': {'type': 'number'},
+                    'currency': {
+                        'type': 'string',
+                        'enum': ['PLN', 'EUR', 'USD']
+                    }
+                },
+                'additionalProperties': False
+            }
+        }
+    },
+    'additionalProperties': False
+}
+
+from jsonschema import Draft202012Validator
+
+# 197.3 Business validation
+
+def process_transactions(source):
+    with source.open('r', encoding='utf-8') as file:
+        data = json.load(file)
+
+    validator = Draft202012Validator(TRANSACTIONS_SCHEMA)
+    validation_errors = list(validator.iter_errors(data))
+
+    root_errors = []
+    record_errors = {}
+
+    for error in validation_errors:
+        path = list(error.path)
+
+        if (
+            len(path) >= 2
+            and path[0] == 'transactions'
+            and isinstance(path[1], int)
+        ):
+            record_index = path[1]
+
+            error_details = {
+                'message': error.message,
+                'validator': error.validator,
+                'instance': error.instance,
+                'path': path[2:]
+            }
+
+            record_errors.setdefault(record_index, []).append(error_details)
+
+        else:
+            root_errors.append(error.message)
+
+    if root_errors:
+        raise ValueError(f'Invalid JSON structure: {root_errors}')
+
+    valid_transactions = []
+    rejected_transactions = []
+
+    for index, transaction in enumerate(data['transactions']):
+        errors = record_errors.get(index, [])
+
+        # Business validation only after successful schema validation.
+        if not errors and transaction['amount'] <= 0:
+            errors.append({
+                'message': 'Amount must be greater than zero',
+                'validator': 'business_rule',
+                'instance': transaction['amount'],
+                'path': ['amount']
+            })
+
+        if errors:
+            rejected_transactions.append({
+                'record_index': index,
+                'transaction': transaction,
+                'errors': errors
+            })
+        else:
+            valid_transactions.append(transaction)
+
+    return {
+        'valid_transactions': valid_transactions,
+        'rejected_transactions': rejected_transactions,
+        'summary': {
+            'total': len(data['transactions']),
+            'accepted': len(valid_transactions),
+            'rejected': len(rejected_transactions)
+        }
+    }
