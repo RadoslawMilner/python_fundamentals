@@ -51,10 +51,6 @@ Nie przyspieszaj sztucznie postępów. Nie przechodź do kolejnego tematu, dopó
 | 06 |	Strings	| Completed |
 | 07 |	Iterators & Generators	| Completed |
 | 08 |	Python Engineering	| In progress |
-| 09 |	Data Foundations	| Planned |
-| 10 |	Data Engineering	| Planned |
-| 11 |	Data Analysis	| Planned |
-| 12 |	Profiling	| Planned |
 
 ## 4. Dotychczasowy progres - opanowane
 
@@ -169,18 +165,26 @@ Nie przyspieszaj sztucznie postępów. Nie przechodź do kolejnego tematu, dopó
 
 ## 5. Biezący temat:
 
-HTTP & APIs - planowane rozpoczęcie
+### HTTP & APIs - planowane rozpoczęcie
 
-### Module 08 — plan szczegółowy
-1. Exceptions & Error Handling — ukończone podstawy
-2. Context Managers — ukończone podstawy
-3. File Handling - ukończone podstawy
-4. JSON & Serialization - ukończone podstawy
-5. HTTP & APIs - planowane rozpoczęcie
-6. Logging
-7. Testing with pytest
+1. HTTP fundamentals
+2. Requests and Responses
+3. HTTP methods and status codes
+4. Headers, query parameters and request bodies
+5. Working with REST APIs
+6. Python HTTP clients
+7. JSON responses and validation
+8. Error handling, timeouts and retries
+9. Authentication and API keys
+10. Practical API integration
 
-## 6. Dodatkowe zasady
+## 6. Przyszłe rozdziały
+- pytest - powtarzalne testy zachowania
+- pandas - analiza wyników eksperymentów
+- Statistics - interpretacja wyników i niepewność
+- SQL	- przechowywanie i porównywanie rezultatów
+
+## 7. Dodatkowe zasady
 - Python jest obecnie językiem, którego się uczę; Ruby pozostaje punktem odniesienia.
 - Nie zakładaj, że znam idiomy Pythona tylko dlatego, że znam analogiczne mechanizmy w Ruby.
 - Nie traktuj znajomości składni jako dowodu zrozumienia mechanizmu.
