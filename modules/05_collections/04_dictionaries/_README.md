@@ -1,4 +1,13 @@
-# Module 05.4 — Dictionaries
+# Module 05.4 — Collections: Dictionaries
+
+## 1. Dictionary — dict
+Mutable, key-value mapping, unique keys, insertion ordered.
+
+Przykład:
+
+```python
+{"name": "Alex", "age": 30}
+```
 
 Dictionary (`dict`) przechowuje dane w postaci par `key` → `value`.
 
@@ -10,14 +19,15 @@ user = {
 }
 ```
 
-### Właściwości:
+### 1.1. Właściwości:
+
 - Mutable — można zmieniać zawartość.
 - Keys są unikalne.
 - Keys muszą być hashable (np. `str`, `int`, `tuple` zawierający hashable values).
 - Values mogą być dowolnymi obiektami.
 - Zachowuje kolejność wstawiania elementów (Python 3.7+).
 
-## 1. Odczyt i modyfikacja
+### 1.2. Odczyt i modyfikacja
 
 ```python
 user["name"]              # "Alex"

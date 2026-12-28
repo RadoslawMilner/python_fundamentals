@@ -2,7 +2,14 @@
 
 Teraz przechodzimy do struktury, która będzie szczególnie ważna w algorytmach.
 
-### 1. Theory
+## 1. Set — set
+Mutable, unique elements, no positional indexing.
+
+Przykład:
+
+```python
+{10, 20, 30}
+```
 
 Set to kolekcja unikalnych elementów.
 
@@ -12,7 +19,7 @@ numbers
 #  {1, 2, 3, 4}
 ```
 
-### 2. Najważniejsze właściwości:
+## 2. Najważniejsze właściwości:
 
 | Property | Set |
 | - | - |
@@ -22,7 +29,7 @@ numbers
 | Indexing |	No |
 | Duplicates |	No |
 
-### 3. Creating sets
+## 3. Creating sets
 
 ```python
 numbers = {1, 2, 3}
@@ -31,7 +38,7 @@ empty_set = set()
 
 **Uwaga: {} tworzy pusty dictionary, a nie set.**
 
-### 4. Adding and removing
+## 4. Adding and removing
 
 | Operation | Purpose |
 | - | - |
@@ -42,7 +49,7 @@ empty_set = set()
 | pop() | Usuwa i zwraca dowolny element |
 | clear() | Czyści set |
 
-### 5. Membership testing
+## 5. Membership testing
 
 ```python
 numbers = {10, 20, 30}

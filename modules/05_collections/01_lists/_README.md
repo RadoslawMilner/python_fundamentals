@@ -1,10 +1,18 @@
 # Module 05.1 — Collections: Lists
 
-## 1. List — teoria
+## 1. List
 
 Listy już znasz, ale teraz spojrzymy na nie bardziej systematycznie.
 
-#### Creating and accessing
+Ordered, mutable, allows duplicates.
+
+Przykład:
+
+```python
+[10, 20, 20, 30]
+```
+
+### 1.1. Creating and accessing
 
 ```python
 numbers = [10, 20, 30, 40, 50]
@@ -13,12 +21,13 @@ numbers[-1]   # 50
 numbers[1:4]  # [20, 30, 40]
 ```
 
-#### Ważne:
+### 1.2. Ważne:
+
 - Indeksy zaczynają się od 0.
 - Indeksy ujemne liczą od końca.
 - Slicing nie uwzględnia górnej granicy.
 
-#### Modifying - Najważniejsze operacje:
+### 1.3 Modifying - Najważniejsze operacje:
 
 | Operation |	Purpose |
 | - | - |
@@ -36,7 +45,7 @@ Szczególnie zwróć uwagę na różnicę:
 numbers.append([60, 70])
 ```
 
-#### vs
+**vs**
 
 ```python
 numbers.extend([60, 70])
