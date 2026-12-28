@@ -26,5 +26,3 @@ def find_largest(numbers):
     for num in numbers:
         if num > largest_number: largest_number = num
     return largest_number
-
-# dodatkowo: jesli lista jest pusta, na wstepie funkcji myslalem o dodaniu warunku: if numbers:, ktory otworzy dostep do reszty funkcji.

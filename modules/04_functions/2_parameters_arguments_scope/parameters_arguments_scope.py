@@ -79,8 +79,3 @@ def add_number_copy(numbers, number):
 
 add_number_copy(numbers, 10)
 # [1, 2, 3, 4, 10]
-numbers
-# [1, 2, 3, 4, 10]
-# dlaczego? tworze nowa zmienna.
-# # owszem z wykorzystaniem istniejacej lecz pod inna nazwa. jako local scope. sprawdziłem docsy.
-# spisałem powyzsze wyjaśnienia. ułozyłem sobie wszystko w głowie. i nie mogę zrozumiec, dlaczego w tym przypadku add_number_copy mutuje zewn. liste.
