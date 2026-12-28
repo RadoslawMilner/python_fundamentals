@@ -1,7 +1,7 @@
 # Python Learning — Checkpoint v2
-Stan na: 12 grudnia 2026
+Stan na: 28 grudnia 2026
 
-Biezacy temat: Module 08.4 JSON & Serialization
+Planowany przyszły temat: Module 5. HTTP & APIs
 
 ## 1. Profil i cel nauki
 Jestem Ruby on Rails Developerem z doświadczeniem w rozwijaniu dużych systemów, m.in. Decidim.
@@ -179,7 +179,7 @@ Module 08.3 File handling
 1. Exceptions & Error Handling — ukończone podstawy
 2. Context Managers — ukończone podstawy
 3. File Handling - ukończone podstawy
-4. JSON & Serialization - biezący
+4. JSON & Serialization - ukończone podstawy
 5. HTTP & APIs
 6. Logging
 7. Testing with pytest
