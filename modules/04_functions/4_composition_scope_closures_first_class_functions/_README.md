@@ -10,10 +10,10 @@ W praktyce:
 - przypisanie nowego obiektu do lokalnej nazwy nie zmienia powiązania nazwy u wywołującego.
 
 To wyjaśnia jednocześnie:
-- Exercise 24 — mutation;
-- Exercise 25 — reassignment;
-- Exercise 27 — copy vs mutation;
-- Exercise 32 — mutable default argument.
+- mutation;
+- reassignment;
+- copy vs mutation;
+- mutable default argument.
 
 To nie są cztery niezależne problemy. To konsekwencje jednego modelu działania języka
 
@@ -28,7 +28,7 @@ Poznamy:
 4. Funkcje jako obiekty (first-class functions).
 5. Docstrings i type hints.
 
-# Module 04.1 — Functions: Scope, Closures & First-Class Functions
+# Module 04.4 — Functions: Scope, Closures & First-Class Functions
 
 To ostatnia część modułu Functions. Poznamy mechanizmy, które później spotkasz w bibliotekach, frameworkach, dekoratorach i architekturze aplikacji.
 
