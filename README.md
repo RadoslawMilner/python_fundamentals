@@ -1,23 +1,16 @@
 # Python Learning — Checkpoint v2
 Stan na: 28 grudnia 2026
 
-Planowany przyszły temat: Module 5. HTTP & APIs
+Planowane rozpoczęcie: Module 08.5. HTTP & APIs
 
 ## 1. Profil i cel nauki
 Jestem Ruby on Rails Developerem z doświadczeniem w rozwijaniu dużych systemów, m.in. Decidim.
 Uczę się Pythona, rozszerzając kompetencje w kierunku:
-- Data Engineering
-- Analytics Engineering
-- Data Analysis
-- Data Science / AI
-
-Chodzi o rozszerzenie zakresu problemów, które mogę rozwiązywać.
-
-Interesuje mnie cykl:
-
-Infrastructure → Data Collection → Analysis → Insights → Improvements → Repeat
-
-Przyszły projekt praktyczny: Financial Data Platform — pobieranie kursów walut z API, przechowywanie historii w PostgreSQL, obsługa błędów, analiza trendów, anomalii i zmienności.
+- Nauka Pythona jako rozwój kompetencji inżynierskich.
+- Długoterminowy kierunek: AI research, ze szczególnym zainteresowaniem zachowaniem i ewaluacją modeli oraz systemów AI.
+- Zainteresowanie badaniem warunków, w których modele zachowują się w określony sposób.
+- Narzędzia programistyczne, eksperymenty i analiza danych jako warsztat badawczy.
+- Bez deklarowania konkretnego stanowiska zawodowego.
 
 ## 2. Metoda nauki — bardzo ważne
 Kontynuuj dotychczasowy sposób prowadzenia nauki.
@@ -137,8 +130,6 @@ Połączyłem je bez pośrednich list i podczas jednego przejścia obliczyłem:
 - sumę po podatku;
 - running maximum.
 
-Wszystkie wyniki poprawne.
-
 Module 08.1 Exceptions 
 - try, except.
 - else, finally.
@@ -174,8 +165,6 @@ Module 08.3 File handling
 - Nested context managers.
 
 Module 08.4 — JSON & Serialization
-
-Zakres modułu:
 - JSON fundamentals
 - Python types ↔ JSON types
 - json.dumps() i json.loads()
@@ -187,19 +176,19 @@ Zakres modułu:
 - Exceptions (JSONDecodeError, TypeError, itd.)
 - Practical integration exercise
 
-## 5. Biezący temat: 
+## 5. Biezący temat:
 
 ### Module 08 — plan szczegółowy
 1. Exceptions & Error Handling — ukończone podstawy
 2. Context Managers — ukończone podstawy
 3. File Handling - ukończone podstawy
 4. JSON & Serialization - ukończone podstawy
-5. HTTP & APIs
+5. HTTP & APIs - planowane rozpoczęcie
 6. Logging
 7. Testing with pytest
 
 ## 6. Dodatkowe zasady
-- Python jest obecnie językiem, którego się uczę; Ruby pozostaje moim mocnym punktem odniesienia.
+- Python jest obecnie językiem, którego się uczę; Ruby pozostaje punktem odniesienia.
 - Nie zakładaj, że znam idiomy Pythona tylko dlatego, że znam analogiczne mechanizmy w Ruby.
 - Nie traktuj znajomości składni jako dowodu zrozumienia mechanizmu.
 - Utrzymuj ciągłość numeracji ćwiczeń
