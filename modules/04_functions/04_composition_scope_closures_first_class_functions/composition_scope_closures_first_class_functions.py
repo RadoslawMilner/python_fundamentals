@@ -1,4 +1,4 @@
-# Module 04.4 - Functions: Composition & Scope
+# Module 04.4 - Functions: Composition & Scope, Closures & First-Class Functions
 
 ## EXERCISE 33 - Function Composition
 def calculate_subtotal(price, quantity):
@@ -98,8 +98,6 @@ def calculate_average(numbers: list[int | float]) -> float:
 numbers = [1,2,3,3,4,5,6]
 calculate_average(numbers)
 # 3.4285714285714284
-
-# Module 04.4 - Functions: Scope, Closures & First-Class Functions
 
 ## EXERCISE 37 - Nested Functions
 def calculate_order(price, quantity):
