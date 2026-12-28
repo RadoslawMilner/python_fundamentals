@@ -2,7 +2,7 @@
 
 Cel: nauczyć się iterować po kolekcjach i wykonywać operacje na każdym elemencie. To jeden z najważniejszych fundamentów dalszej pracy z Pythonem, szczególnie przy przetwarzaniu danych.
 
-## Teoria
+## 1. Teoria
 
 for — iterowanie po kolekcji
 
@@ -38,7 +38,7 @@ for i in range(5):
 # 4
 ```
 
-#### Ważne właściwości:
+## 2. Ważne właściwości:
   - range(5) — od 0 do 4.
   - range(2, 6) — od 2 do 5.
   - range(0, 10, 2) — 0, 2, 4, 6, 8.
