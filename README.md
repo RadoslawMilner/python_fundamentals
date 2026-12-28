@@ -58,24 +58,24 @@ Nie przyspieszaj sztucznie postępów. Nie przechodź do kolejnego tematu, dopó
 
 ## 4. Dotychczasowy progres - opanowane
 
-Module 01 — Variables & Data Types
+### Module 01 — Variables & Data Types
 - Variables, types, operators.
 - Float precision.
 - Podstawy obliczeń finansowych.
 
-Module 02 — Control Flow
+### Module 02 — Control Flow
 - if, elif, else.
 - Boolean logic.
 - Truthy/falsy.
 - Boundary conditions.
 
-Module 03 — Loops
+### Module 03 — Loops
 - for, while, range, enumerate.
 - break, continue, for...else.
 - Accumulators, counters, running maximum.
 - Nested loops.
 
-Module 04 — Functions
+### Module 04 — Functions
 - Parameters, arguments, return.
 - Scope, LEGB, global, nonlocal.
 - *args, **kwargs.
@@ -85,7 +85,7 @@ Module 04 — Functions
 - Type hints, docstrings.
 - Mutability, aliasing, shallow copies.
 
-Module 05 — Collections
+### Module 05 — Collections
 - Lists, tuples, sets, dictionaries.
 - Mutability and hashability.
 - Set operations.
@@ -95,7 +95,7 @@ Module 05 — Collections
 - Deduplication.
 - Complexity: O(n), average O(1) lookup.
 
-Module 06 — Strings
+### Module 06 — Strings
 - Immutability.
 - Indexing and slicing.
 - String methods.
@@ -105,7 +105,7 @@ Module 06 — Strings
 - try/except.
 - Data validation and deduplication.
 
-Module 07 — Iterators & Generators
+### Module 07 — Iterators & Generators
 - Iterable vs Iterator.
 - iter() and next().
 - Iterator protocol: __iter__, __next__.
@@ -118,19 +118,10 @@ Module 07 — Iterators & Generators
 - Generator exhaustion.
 - Streaming transformations.
 - Single-pass aggregation.
+- Built 3 generators: completed(), above_100(), taxed()
+- Merged those generators without indirect lists, with 1 iteration calculated: number of transactions, sum before and after tax, running maximum.
 
-Zbudowałem trzy generatory:
-- completed()
-- above_100()
-- taxed()
-
-Połączyłem je bez pośrednich list i podczas jednego przejścia obliczyłem:
-- liczbę transakcji;
-- sumę przed podatkiem;
-- sumę po podatku;
-- running maximum.
-
-Module 08.1 Exceptions 
+### Module 08.1 Exceptions 
 - try, except.
 - else, finally.
 - Multiple exceptions.
@@ -143,7 +134,7 @@ Module 08.1 Exceptions
 - Kolejność handlerów — od najbardziej szczegółowego do najbardziej ogólnego.
 - Exception chaining: raise ... from ....
 
-Module 08.2 Context Managers
+### Module 08.2 Context Managers
 - __cause__ i __context__.
 - czym jest context manager;
 - instrukcja with;
@@ -152,7 +143,7 @@ Module 08.2 Context Managers
 - różnica między ręcznym zarządzaniem zasobami a with.
 - własne context managers.
 
-Module 08.3 File handling
+### Module 08.3 File handling
 - Reprezentacja i manipulacja ścieżkami przez pathlib.
 - Otwieranie plików i zarządzanie ich lifecycle.
 - Tryby odczytu i zapisu.
@@ -164,7 +155,7 @@ Module 08.3 File handling
 - Obsługa wyjątków.
 - Nested context managers.
 
-Module 08.4 — JSON & Serialization
+### Module 08.4 — JSON & Serialization
 - JSON fundamentals
 - Python types ↔ JSON types
 - json.dumps() i json.loads()
@@ -177,6 +168,8 @@ Module 08.4 — JSON & Serialization
 - Practical integration exercise
 
 ## 5. Biezący temat:
+
+HTTP & APIs - planowane rozpoczęcie
 
 ### Module 08 — plan szczegółowy
 1. Exceptions & Error Handling — ukończone podstawy
