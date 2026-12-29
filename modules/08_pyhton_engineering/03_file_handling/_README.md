@@ -480,7 +480,25 @@ W praktyce Python stosuje dodatkową warstwę: buffer (bufor).
 
 ### Schemat wygląda następująco:
 
-![buffering_map](_buffering_map.png)
+```text
+Python application
+(file.write('Python'))
+      │
+      │ Dane trafiają do bufora
+      ▼
+Python I/O buffer
+(Tymczasowo przechowuje dane)
+      │
+      │ Przekazanie danych dalej
+      ▼
+Operating System
+(Obsługa operacji zapisu)
+      │
+      │
+      ▼
+Storage device
+(Fizyczny nośnik danych)
+```
 
 Bufor jest tymczasowym obszarem pamięci, w którym Python gromadzi dane przed przekazaniem ich do kolejnej warstwy.
 
@@ -641,7 +659,15 @@ Python musi zakodować tekst do bajtów, używając określonego kodowania. Przy
 
 Mechanizm wygląda tak:
 
-![string_coding_to_bytes](_string_coding_to_bytes.png)
+```text
+str
+(Tekst Unicode)
+  │
+  │ encode('utf-8')
+  ▼
+bytes
+(Dane przekazywane do warstwy I/O)
+```
 
 Podczas odczytu zachodzi proces odwrotny: dekodowanie bajtów do tekstu.
 
@@ -965,7 +991,9 @@ Warto zapamiętać, że `Path` nie wykonuje automatycznie operacji I/O, ale udos
 
 Przykład:
 
-Filesystem:
+Przykładowa struktura katalogu:
+
+```text
 project/
 └── data/
     ├── users.csv
@@ -974,6 +1002,7 @@ project/
     │   └── old_users.csv
     └── backup/
         └── backup.csv
+```
 
 ```python
 from pathlib import Path
@@ -987,7 +1016,27 @@ data.rglob('*.csv')
 ```
 
 ### Ważne: poziomy dopasowania
-![matching_levels](_matching_levels.png)
+
+data.glob('*.csv')
+
+```text
+Poziom 1 - bezpośrednio w data
+
+├── users.csv
+├── archive/
+└── backup/
+```
+
+data.glob('*/*.csv')
+
+```text
+Poziom 2 - pliki w bezpośrednich podkatalogach
+
+├── archive/
+├── archive/old_users.csv
+├── backup/old_users.csv
+└── backup/backup.csv
+```
 
 ## 26. `Path.resolve()` and absolute paths
 
