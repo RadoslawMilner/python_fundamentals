@@ -1,7 +1,7 @@
-# Python Learning — Checkpoint v2
-Stan na: 28 grudnia 2026
+# Python Learning — Checkpoint v3
+Stan na: 29 grudnia 2026
 
-Planowane rozpoczęcie: Module 08.5. HTTP & APIs
+Biezący temat: HTTP & APIs
 
 ## 1. Profil i cel nauki
 Jestem Ruby on Rails Developerem z doświadczeniem w rozwijaniu dużych systemów, m.in. Decidim.
@@ -163,20 +163,47 @@ Nie przyspieszaj sztucznie postępów. Nie przechodź do kolejnego tematu, dopó
 - Exceptions (JSONDecodeError, TypeError, itd.)
 - Practical integration exercise
 
-## 5. Biezący temat:
+## 5. Biezący temat: HTTP & APIs
 
-### HTTP & APIs - planowane rozpoczęcie
+08.5.1 — HTTP Fundamentals
+Start
 
-1. HTTP fundamentals
-2. Requests and Responses
-3. HTTP methods and status codes
-4. Headers, query parameters and request bodies
-5. Working with REST APIs
-6. Python HTTP clients
-7. JSON responses and validation
-8. Error handling, timeouts and retries
-9. Authentication and API keys
-10. Practical API integration
+Model klient–serwer, protokół HTTP, komunikacja request/response, HTTP message structure, statelessness.
+08.5.2 — HTTP Requests & Responses
+
+Struktura wiadomości, start-line, headers, body, request i response.
+
+08.5.3 — Methods & Status Codes
+
+GET, POST, PUT, PATCH, DELETE, idempotency, safe methods, status code classes.
+
+08.5.4 — Headers, Parameters & Payloads
+
+Query parameters, request headers, content negotiation, Content-Type, Accept, JSON body.
+
+08.5.5 — REST API Architecture
+
+Resources, endpoints, resource representation, REST constraints, API contracts.
+
+08.5.6 — Python HTTP Clients
+
+urllib, następnie requests lub httpx. Abstrakcje klienta i ich relacja z HTTP.
+
+08.5.7 — Response Processing & Validation
+
+JSON responses, deserialization, JSON Schema, data validation.
+
+08.5.8 — Reliability & Error Handling
+
+Network errors, timeouts, retries, rate limits, exponential backoff.
+
+08.5.9 — Authentication & Security
+
+API keys, Bearer tokens, authentication headers, TLS, secrets management.
+
+08.5.10 — Practical API Integration
+
+Kompletny przepływ integracji, obsługa błędów, walidacja i przetwarzanie danych.
 
 ## 6. Przyszłe rozdziały
 - pytest - powtarzalne testy zachowania
