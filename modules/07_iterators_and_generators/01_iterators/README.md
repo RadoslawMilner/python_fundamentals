@@ -1,8 +1,4 @@
-# Module 07 — Iterators & Generators
-
-To jeden z ważniejszych modułów w kontekście Data Engineering. Wprowadzimy mechanizm, który pozwala przetwarzać dane element po elemencie, bez konieczności ładowania całej kolekcji do pamięci.
-
-#### Zaczniemy od iteratorów.
+# Module 07.1 — Iterators
 
 ## 1. Iterable vs Iterator
 

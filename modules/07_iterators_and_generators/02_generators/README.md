@@ -1,4 +1,4 @@
-# Module 07.2 — Następny krok: Generators
+# Module 07.2 — Generators
 
 Teraz przechodzimy do bardzo istotnej koncepcji.
 
