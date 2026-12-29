@@ -307,7 +307,17 @@ except json.JSONDecodeError as error:
 
 W normalnym użyciu — nie -> Dlaczego? Spójrz na kierunek przepływu:
 
-![de_serialize_flow](de_serialize_flow.png)
+#### Serialization - `dumps()`
+```text
+Python object -> JSON string
+Mozliwe problemy: nieobsługiwany typ, nieprawidłowa wartość
+```
+
+#### Deserialization - `loads()`
+```text
+JSON string -> Python object
+Mozliwy problem: niepoprawna składnia JSON
+```
 
 `JSONDecodeError` dotyczy parsowania JSON, czyli deserializacji.
 
