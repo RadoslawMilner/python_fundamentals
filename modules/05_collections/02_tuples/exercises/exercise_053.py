@@ -1,35 +1,6 @@
 # Module 05.2 — Collections: Tuples
 
-## EXERCISE 46 - Tuple Basics
-person = ("Alex", 30, "Warsaw", "Developer")
-person[0]
-# 'Alex'
-person[-1]
-# 'Developer'
-person[1:3]
-# (30, 'Warsaw')
-"Warsaw" in person
-# True
-person[1] = 60
-# Traceback (most recent call last):
-#   File "<python-input-286>", line 1, in <module>
-#     person[1] = 60
-#     ~~~~~~^^^
-# TypeError: 'tuple' object does not support item assignment
-
-## EXERCISE 47 - Tuple Unpacking
-coordinates = (52.2297, 21.0122)
-latitude, longitude = coordinates
-print(latitude)
-# 52.2297
-print(longitude)
-# 21.0122
-person = ('Alex', 30, 'Warsaw')
-name, age, city = person
-print(name, age, city)
-# Alex 30 Warsaw
-
-## EXERCISE 48 - Returning Multiple Values
+## EXERCISE 53 - Returning Multiple Values
 # first approach
 def calculate_stats(numbers):
     def calculate_smallest():
