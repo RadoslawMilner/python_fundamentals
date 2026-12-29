@@ -214,7 +214,7 @@ Natomiast `DataSource.__exit__()` nie zostało zarejestrowane, ponieważ `DataSo
 
 To właśnie jest mechanizm zapewniający bezpieczeństwo wcześniej pozyskanych zasobów.
 
-### Najważniejszy wniosek z Exercise 118:
+### Najważniejszy wniosek z Exercise 123:
 
 ExitStack gwarantuje próbę wykonania wszystkich zarejestrowanych operacji cleanup. Błąd podczas jednej operacji cleanup nie blokuje pozostałych. To istotna właściwość przy zarządzaniu wieloma zasobami.
 
