@@ -841,7 +841,7 @@ Dokumentacja:
 - [`jsonschema` — oficjalna dokumentacja biblioteki](https://python-jsonschema.readthedocs.io/en/stable/?utm_source=chatgpt.com)
 - [Understanding JSON Schema — dokumentacja standardu](https://json-schema.org/understanding-json-schema/reference?utm_source=chatgpt.com)
 
-### 3.1. Instalacja
+### 11.1. Instalacja
 
 Jeśli korzystasz z virtual environment, najpierw aktywujesz środowisko, a następnie instalujesz pakiet.
 
@@ -904,7 +904,7 @@ Przy wielokrotnej walidacji z użyciem tego samego schematu można utworzyć val
 
 W bibliotece `jsonschema` trzeba jawnie włączyć `FormatChecker`, a niektóre formaty wymagają dodatkowych zależności.
 
-### 3.2. Inspecting `ValidationError`
+### 11.2. Inspecting `ValidationError`
 
 Obiekt ValidationError udostępnia informacje. Przykładowe właściwości:
 
