@@ -420,3 +420,126 @@ Kilka popularnych wartości:
 | `application/octet-stream`	| Ogólne dane binarne |
 
 Warto również znać `Content-Encoding`, który opisuje kodowanie zawartości, np. kompresję `gzip`. Nie jest tym samym co `Content-Type`.
+
+## 4. HTTP Requests & Responses: pozostałe headers
+
+`Content-Type` i `Accept` mamy opanowane. Teraz kolejne headers, które mają istotne znaczenie podczas integracji z API.
+
+### 4.1. `Authorization`
+
+Służy do przekazywania informacji uwierzytelniających.
+
+Przykład:
+
+```HTTP
+GET /api/user/profile HTTP/1.1
+Host: api.example.com
+Authorization: Bearer eyJhbGciOi...
+Accept: application/json
+```
+
+`Bearer` to scheme określający sposób przekazania credentials. W tym przypadku jest to token.
+
+Typowy przepływ:
+1. Klient otrzymuje token, np. po uwierzytelnieniu.
+2. Przechowuje go zgodnie z przyjętym modelem bezpieczeństwa.
+3. Dołącza go do kolejnych requestów.
+4. Serwer weryfikuje token i podejmuje decyzję o dostępie.
+
+Istotne: samo przesłanie tokenu nie gwarantuje dostępu. Serwer musi go zweryfikować.
+
+### 4.2. `Host`
+
+W HTTP/1.1 wskazuje host docelowy.
+
+```HTTP
+GET /products HTTP/1.1
+Host: api.example.com
+```
+
+Dlaczego jest potrzebny?
+
+Jeden serwer może obsługiwać wiele domen. `Host` pozwala rozróżnić, do której domeny skierowany jest request.
+
+To jeden z mechanizmów wykorzystywanych przez virtual hosting.
+
+### 4.3. `User-Agent`
+
+Identyfikuje klienta wysyłającego request
+
+```HTTP
+User-Agent: Python/3.13
+```
+
+Może zawierać informacje o aplikacji, bibliotece HTTP, systemie operacyjnym lub przeglądarce.
+
+Serwery mogą wykorzystywać te informacje do diagnostyki, analityki lub dostosowania zachowania.
+
+Nie należy jednak traktować `User-Agent` jako wiarygodnego mechanizmu identyfikacji użytkownika — można go łatwo zmienić.
+
+### 4.4 `Cache-Control`
+
+Kontroluje zachowanie cache HTTP.
+
+Przykłady:
+```HTTP
+Cache-Control: no-cache
+```
+
+Oznacza, że przechowywana odpowiedź wymaga rewalidacji przed ponownym użyciem.
+
+```HTTP
+Cache-Control: no-store
+```
+
+Oznacza, że cache nie powinien przechowywać tej wiadomości.
+
+Ważne rozróżnienie: `no-cache` nie oznacza tego samego co `no-store`.
+
+Cache jest istotnym elementem HTTP, szczególnie gdy aplikacja wielokrotnie pobiera te same zasoby.
+
+### 4.5. `Set-Cookie` i `Cookie`
+
+Te dwa headers dobrze pokazują, jak aplikacja może realizować sesje użytkowników na stateless HTTP.
+
+Serwer może wysłać:
+
+```HTTP
+HTTP/1.1 200 OK
+Set-Cookie: session_id=abc123; HttpOnly; Secure; SameSite=Lax
+Content-Type: application/json
+
+{"authenticated": true}
+```
+
+Klient zapisuje cookie i może przesłać je w kolejnym requeście:
+
+```HTTP
+GET /api/user/profile HTTP/1.1
+Host: api.example.com
+Cookie: session_id=abc123
+Accept: application/json
+```
+
+Serwer wykorzystuje session_id, aby odnaleźć odpowiedni kontekst sesji.
+
+Zwróć uwagę na podział odpowiedzialności:
+- `Set-Cookie` — serwer instruuje klienta, aby zapisał cookie.
+- `Cookie` — klient przesyła zapisane cookie do serwera.
+
+To nie zmienia statelessness HTTP. Mechanizm sesji jest realizowany przez aplikację i współpracujące z nią komponenty.
+
+### 4.6. Podsumowanie headers
+
+| Header | Główna odpowiedzialność |
+| `Host`	| Host docelowy |
+| `Accept` |Akceptowane formaty odpowiedzi |
+| `Content-Type` |	Format body |
+| `Authorization`	 |Dane uwierzytelniające |
+| `User-Agent` |	Identyfikacja klienta |
+| `Cache-Control` |	Polityka cache |
+| `Cookie` |Przesłanie cookies |
+| `Set-Cookie` |	Ustawienie cookies |
+| `Content-Encoding` |	Kodowanie zawartości, np. gzip |
+
+Nie musisz zapamiętywać wszystkich headers. Ważniejsze jest rozumienie ich odpowiedzialności i umiejętność odczytania ich znaczenia w konkretnym request/response.
