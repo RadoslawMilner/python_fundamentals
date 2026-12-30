@@ -4,15 +4,19 @@
 
 # 1. Czym jest HTTP?
 # Protokołem komunikacyjnym
+# HTTP określa zasady wymiany wiadomości między uczestnikami komunikacji.
 
 # 2. Kto standardowo inicjuje HTTP Request?
 # Client
+# W podstawowym modelu request–response klient inicjuje żądanie.
 
 # 3. Co oznacza statelessness?
 # Każde żądanie jest niezależne na poziomie protokołu
+# Protokół nie wymaga automatycznego zachowywania kontekstu poprzedniego żądania.
 
 # 4. Który transport wykorzystuje HTTP/3?
 # QUIC nad UDP
+# HTTP/3 korzysta z QUIC, który działa nad UDP.
 
 # Bonus question: wyjaśnij własnymi słowami, dlaczego HTTP jest stateless, mimo że serwer może przechowywać sesję użytkownika.
 # Kazde ządanie powinno zawierać informacje potrzebne do jego obsługi. Statelessness dotyczy protokołu, a nie całej architektury aplikacji.
