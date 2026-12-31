@@ -1426,17 +1426,155 @@ POST /users
 ```
 
 zamiast:
+
+```text
 POST /create-user
 ```
 
 Podobnie:
+
 ```text
 DELETE /users/42
 ```
 
 zamiast:
+
 ```text:
 GET /delete-user/42
 ```
 
 Nie oznacza to, że każdy endpoint musi być rzeczownikiem. Istnieją operacje domenowe, które trudno modelować jako zwykłe CRUD resources. REST nie wymaga sztucznego dopasowywania wszystkiego do CRUD.
+
+### 6.5. REST constraints
+
+REST definiuje sześć głównych constraints.
+
+Nie wszystkie API wykorzystujące JSON i HTTP są RESTful.
+
+---
+
+1. Client–Server
+
+    Oddzielenie odpowiedzialności klienta i serwera.
+
+    Klient odpowiada za interfejs i interakcję z użytkownikiem. Serwer odpowiada za dane i logikę biznesową.
+
+---
+
+2. Stateless
+
+    Każdy request powinien zawierać informacje potrzebne do jego obsługi.
+
+    Serwer nie powinien polegać na przechowywanym kontekście poprzednich requestów klienta.
+
+---
+
+3. Cacheable
+
+    Response powinien określać, czy i w jaki sposób może być cache'owany.
+
+    Cache może poprawić wydajność i ograniczyć liczbę requestów.
+
+---
+
+4. Uniform Interface
+
+    Jednolity interfejs komunikacji między komponentami.
+
+    Obejmuje m.in. identyfikację zasobów, manipulowanie nimi przez representations i self-descriptive messages.
+
+---
+
+5. Layered System
+
+    Klient nie musi wiedzieć, czy komunikuje się bezpośrednio z serwerem docelowym, czy przez pośrednie warstwy.
+
+    Przykładowo:
+    ```text
+    Client → API Gateway → Service → Database
+    ```
+
+---
+
+6. Code on Demand (optional)
+
+    Serwer może opcjonalnie dostarczyć wykonywalny kod klientowi.
+
+    Przykładem może być JavaScript przesyłany do przeglądarki.
+
+---
+
+Najważniejszy praktyczny wniosek: REST to nie tylko odpowiednie nazwanie endpointów. To zestaw zasad dotyczących architektury całego systemu.
+
+### 6.6. REST API a Rails
+
+Wróćmy do znajomego obszaru.
+
+Rails oferuje konwencje, które naturalnie wspierają projektowanie API opartego na zasobach.
+
+Przykład:
+```Ruby
+resources :users
+```
+
+Generuje standardowe routes:
+
+```text
+GET     /users
+POST    /users
+GET     /users/:id
+PATCH   /users/:id
+PUT     /users/:id
+DELETE  /users/:id
+```
+
+Rails pomaga zachować spójność między:
+- URI,
+- HTTP methods,
+- controller actions,
+- routingiem.
+
+Ale ważne zastrzeżenie:
+
+Wykorzystanie resources w Rails nie gwarantuje, że aplikacja jest RESTful.
+
+Framework może wygenerować odpowiednie routes, ale to implementacja musi przestrzegać semantyki HTTP i zasad architektonicznych.
+
+Podobnie API może używać JSON, HTTP i standardowych metod, a mimo to nie spełniać wszystkich REST constraints.
+
+## 6.7. REST vs RPC
+
+Warto poznać jeszcze jeden styl projektowania API.
+
+RPC (Remote Procedure Call) koncentruje się na wywoływaniu operacji.
+
+Przykład:
+```text
+POST /api/users/42/activate
+POST /api/users/42/deactivate
+POST /api/transactions/101/refund
+```
+
+W przeciwieństwie do klasycznego podejścia resource-oriented, endpointy reprezentują tutaj operacje.
+
+| REST-oriented |	RPC-oriented |
+|-|-|
+| PATCH /users/42 |	POST /users/42/activate |
+| DELETE /users/42 |	POST /users/42/delete |
+| POST /transactions |	POST /transactions/101/refund |
+
+To uproszczone porównanie. W praktyce API często łączą oba podejścia.
+
+Nie należy traktować RPC jako błędnej architektury. Niektóre operacje biznesowe są po prostu naturalniejsze jako jawne commands.
+
+Przykładowo refund payment nie zawsze jest zwykłą aktualizacją pola status.
+
+## 6.8. Najważniejsze wnioski
+
+1. REST jest stylem architektonicznym, nie protokołem.
+2. Resource jest identyfikowany przez URI.
+3. Representation to sposób przedstawienia zasobu.
+4. HTTP methods określają semantykę operacji.
+5. REST definiuje sześć constraints.
+6. Rails resources wspiera konwencje REST, ale nie gwarantuje poprawnej architektury.
+7. REST i RPC mogą współistnieć w jednym API.
