@@ -1,6 +1,6 @@
 # Module 08.5 — HTTP & APIs
 
-## EXERCISE 208 — HTTP Status Codes
+## EXERCISE 210 — HTTP Status Codes
 
 # 1. API przyjęło request do wygenerowania raportu, ale zadanie będzie wykonane asynchronicznie. Który status najlepiej opisuje sytuację?
 # 202 Accepted

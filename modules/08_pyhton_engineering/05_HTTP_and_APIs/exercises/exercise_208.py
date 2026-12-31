@@ -1,6 +1,6 @@
 # Module 08.5 — HTTP & APIs
 
-## EXERCISE 207 — HTTP Requests & Responses: pozostałe headers
+## EXERCISE 208 — HTTP Requests & Responses: pozostałe headers
 
 # Klient chce pobrać profil użytkownika. Korzysta z token-based authentication i oczekuje odpowiedzi JSON.
 # Serwer odpowiada:

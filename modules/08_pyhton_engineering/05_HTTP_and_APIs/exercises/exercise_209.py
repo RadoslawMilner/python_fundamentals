@@ -1,6 +1,6 @@
 # Module 08.5 — HTTP & APIs
 
-## EXERCISE 208 — HTTP Methods & Status Codes
+## EXERCISE 209 — HTTP Methods & Status Codes
 
 # 1. Chcesz zmienić wyłącznie pole `active` użytkownika, pozostawiając pozostałe pola bez zmian. Która metoda jest najbardziej odpowiednia?
 # PATCH jest przeznaczony do częściowej modyfikacji reprezentacji zasobu.
