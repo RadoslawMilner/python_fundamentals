@@ -543,3 +543,620 @@ To nie zmienia statelessness HTTP. Mechanizm sesji jest realizowany przez aplika
 | `Content-Encoding` |	Kodowanie zawartości, np. gzip |
 
 Nie musisz zapamiętywać wszystkich headers. Ważniejsze jest rozumienie ich odpowiedzialności i umiejętność odczytania ich znaczenia w konkretnym request/response.
+
+## 4. HTTP Methods & Status Codes
+
+### 4.1. HTTP Methods
+
+HTTP method określa semantykę operacji, którą klient chce wykonać na zasobie.
+
+```text
+Przykładowy endpoint:
+/api/users/42
+```
+
+Możemy wykonać na nim różne operacje, wykorzystując różne HTTP methods.
+
+| Method | Typowe zastosowanie |
+| `GET` |	Pobranie zasobu |
+| `POST` |	Utworzenie zasobu lub wykonanie operacji |
+| `PUT` |	Zastąpienie reprezentacji zasobu |
+| `PATCH` |	Częściowa modyfikacja zasobu |
+| `DELETE` |	Usunięcie zasobu |
+
+Ważne: HTTP nie narzuca, że każdy endpoint musi implementować wszystkie te metody. To część kontraktu API.
+
+### 4.2. GET
+
+Pobiera reprezentację zasobu.
+
+```HTTP
+GET /api/users/42 HTTP/1.1
+Host: api.example.com
+Accept: application/json
+```
+
+Przykładowa odpowiedź:
+
+```HTTP
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": 42,
+  "username": "radek",
+  "active": true
+}
+```
+
+Typowe właściwości:
+- Pobieranie danych.
+- Nie powinno powodować zamierzonej zmiany stanu zasobu.
+- Może być cache'owany.
+- Jest metodą safe i idempotent.
+
+### 4.3. POST
+
+Najczęściej służy do tworzenia zasobów lub wykonywania operacji.
+
+Przykład utworzenia użytkownika:
+
+```HTTP
+POST /api/users HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+Accept: application/json
+
+{
+  "username": "radek",
+  "active": true
+}
+```
+
+Odpowiedź:
+
+```HTTP
+HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "id": 43,
+  "username": "radek",
+  "active": true
+}
+```
+
+Typowe właściwości:
+- Często zawiera request body.
+- Może powodować zmianę stanu serwera.
+- Nie jest metodą safe.
+- Domyślnie nie jest idempotent.
+
+`POST` nie oznacza wyłącznie tworzenia zasobów. Może również uruchamiać procesy, wykonywać operacje biznesowe lub przesyłać dane do przetworzenia.
+
+### 4.4. PUT
+
+Służy do utworzenia lub zastąpienia stanu zasobu pod wskazanym URI.
+
+Przykład:
+
+```HTTP
+PUT /api/users/42 HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+
+{
+  "username": "radek",
+  "active": false
+}
+```
+
+Załóżmy, że zasób wcześniej wyglądał tak:
+
+```JSON
+{
+  "id": 42,
+  "username": "radek",
+  "active": true,
+  "role": "admin"
+}
+```
+
+Po zastąpieniu reprezentacji może wyglądać tak:
+
+```JSON
+{
+  "id": 42,
+  "username": "radek",
+  "active": false
+}
+```
+
+Pole role nie zostało przesłane, więc w modelu pełnego zastąpienia nie powinno być automatycznie zachowane.
+
+**To ważna różnica względem `PATCH`.**
+
+`PUT` jest idempotent, ale nie jest safe.
+
+### 4.5. `PATCH`
+
+Służy do częściowej modyfikacji zasobu.
+
+Przykład:
+
+```HTTP
+PATCH /api/users/42 HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+
+{
+  "active": false
+}
+```
+
+W tym przypadku zmieniamy tylko `active`.
+
+Pozostałe pola powinny pozostać bez zmian.
+
+Ważne: `PATCH` nie ma jednej uniwersalnej składni body. API może używać różnych formatów, np. JSON Merge Patch lub JSON Patch.
+
+**`PATCH` nie jest automatycznie idempotent.** Zależy to od semantyki konkretnej operacji.
+
+### 4.6. `DELETE`
+
+Usuwa wskazany zasób.
+
+```HTTP
+DELETE /api/users/42 HTTP/1.1
+Host: api.example.com
+```
+
+Przykładowa odpowiedź:
+
+```HTTP
+HTTP/1.1 204 No Content
+```
+
+Nie ma potrzeby zwracania body, jeżeli operacja zakończyła się powodzeniem i serwer nie ma dodatkowych danych do przekazania.
+
+`DELETE` jest idempotent, ale nie jest safe.
+
+### 4.7. Safe methods vs Idempotent methods
+
+To dwa fundamentalne pojęcia. Nie należy ich utożsamiać.
+
+#### Safe method
+
+Metoda jest safe, jeśli jej zamierzonym efektem nie jest zmiana stanu serwera.
+
+Przykład: GET powinien pobierać dane, a nie usuwać użytkownika czy naliczać opłatę.
+
+#### Idempotent method
+
+Metoda jest idempotent, jeśli wielokrotne wykonanie identycznego requestu ma taki sam zamierzony efekt na stan serwera jak wykonanie go jeden raz.
+
+Przykład:
+DELETE /api/users/42 HTTP/1.1
+
+Pierwszy request usuwa użytkownika.
+
+Drugi request może zwrócić `404 Not Found`, ponieważ zasób już nie istnieje.
+
+Czy to oznacza, że `DELETE` nie jest idempotent?
+
+Nie.
+
+Idempotency dotyczy zamierzonego efektu na stan serwera, a nie identyczności odpowiedzi HTTP.
+
+#### Zestawienie
+
+| Method |	Safe |	Idempotent |
+|-|-|-|
+| `GET` |	Tak |	Tak |
+| `POST` |	Nie |	Nie, domyślnie |
+| `PUT` |	Nie |	Tak |
+| `PATCH` |	Nie |	Nie, niekoniecznie |
+| `DELETE` |	Nie |	Tak |
+
+To zestawienie opisuje semantykę metod według HTTP. Konkretna implementacja API powinna przestrzegać tych zasad.
+
+### 4.8. Dlaczego idempotency jest ważne w praktyce?
+
+Wyobraź sobie integrację z API płatności.
+
+Klient wysyła:
+
+```HTTP
+POST /api/payments HTTP/1.1
+Host: payments.example.com
+Content-Type: application/json
+
+{
+  "amount": 100,
+  "currency": "PLN"
+}
+```
+
+Serwer przetwarza płatność, ale po drodze występuje problem sieciowy. Klient nie otrzymuje odpowiedzi.
+
+Nie wie, czy:
+- request nie dotarł do serwera,
+- request dotarł, ale operacja się nie wykonała,
+- płatność została wykonana, ale response nie dotarł do klienta.
+
+Ponowienie `POST` może spowodować utworzenie drugiej płatności.
+
+Dlatego API płatnicze często implementują idempotency keys:
+
+```HTTP
+POST /api/payments HTTP/1.1
+Host: payments.example.com
+Content-Type: application/json
+Idempotency-Key: payment-12345
+
+{
+  "amount": 100,
+  "currency": "PLN"
+}
+```
+
+Serwer rozpoznaje ponowienie operacji na podstawie klucza i może zwrócić rezultat wcześniejszego wykonania zamiast ponownie przetwarzać płatność.
+
+To mechanizm implementowany przez API, a nie automatyczna właściwość HTTP `POST`.
+
+## 5. HTTP Status Codes
+
+Przechodzimy do drugiej części HTTP semantics: status codes.
+
+W poprzedniej części poznaliśmy metody HTTP, które określają intencję klienta. Status code informuje natomiast o wyniku obsługi requestu przez serwer.
+
+Przykład:
+
+```HTTP
+GET /api/users/42 HTTP/1.1
+Host: api.example.com
+Accept: application/json
+```
+
+Odpowiedź:
+
+```HTTP
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": 42,
+  "username": "radek"
+}
+```
+
+`200` informuje klienta, że request został pomyślnie obsłużony.
+
+### 5.1. Klasy status codes
+
+HTTP definiuje pięć głównych klas odpowiedzi.
+
+| Klasa |	Znaczenie |
+|-|-|
+| `1xx` |	Informational |
+| `2xx` |	Success |
+| `3xx` |	Redirection |
+| `4xx` |	Client Error |
+| `5xx` |	Server Error |
+
+Nie musisz na początku znać wszystkich kodów. Ważniejsze jest zrozumienie, co reprezentuje każda klasa.
+
+<span style="font-size:24px">HTTP response lifecycle</span>
+
+```
+1. 1xx — Informational
+   Serwer przekazuje informację o trwającym procesie komunikacji.
+ |
+ ▼ 
+2. 2xx — Success
+   Request został pomyślnie obsłużony.
+ |
+ ▼
+3. 3xx — Redirection
+   Klient musi wykonać dodatkowe działanie, zwykle związane z innym URI.
+ |
+ ▼
+4. 4xx — Client Error
+   Wystąpił problem związany z requestem klienta.
+ |
+ ▼
+5. 5xx — Server Error
+   Serwer nie był w stanie poprawnie obsłużyć prawidłowo otrzymanego requestu.
+```
+
+### 5.2. Najważniejsze kody 2xx
+
+| Status |Znaczenie | Typowy przypadek |
+|-|-|-|
+| `200 OK` | Sukces | Pobranie danych, udana operacja |
+| `201 Created` |	Utworzono zasób |	POST tworzący użytkownika |
+| `202 Accepted` |	Przyjęto do przetwarzania |	Asynchroniczne zadanie |
+| `204 No Content` | Sukces bez body |	Udana aktualizacja lub usunięcie |
+
+Zwróć uwagę na `202 Accepted`.
+
+Nie oznacza, że operacja została zakończona. Oznacza, że serwer przyjął request do przetwarzania.
+
+Przykład:
+
+```HTTP
+POST /api/reports HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+
+{
+  "report_type": "annual"
+}
+```
+
+Odpowiedź
+
+```HTTP
+HTTP/1.1 202 Accepted
+Content-Type: application/json
+
+{
+  "job_id": "job-123",
+  "status": "queued"
+}
+```
+
+Serwer przyjął zadanie, ale raport może być jeszcze generowany.
+
+To częsty wzorzec w systemach wykorzystujących background jobs i kolejki.
+
+### 5.3. Najważniejsze kody 4xx
+
+Tutaj warto szczególnie dobrze zrozumieć różnice.
+
+| Status |	Znaczenie |	Przykład |
+| `400 Bad Request` | Nieprawidłowy request |	Błędna składnia lub niepoprawne dane requestu |
+| `401 Unauthorized` | Brak prawidłowego uwierzytelnienia |	Brak lub nieważny token |
+| `403 Forbidden`	| Odmowa dostępu	| Użytkownik nie ma wymaganych uprawnień |
+| `404 Not Found`	| Zasób nie został znaleziony |	Nieistniejący użytkownik |
+| `409 Conflict` |Konflikt ze stanem zasobu	| Próba utworzenia duplikatu |
+| `422 Unprocessable Content` |	Nie można przetworzyć zawartości requestu |	Dane są zrozumiałe, ale nie przechodzą walidacji semantycznej |
+
+### 5.4 401 vs 403
+
+To szczególnie ważne rozróżnienie.
+
+**401 — Authentication problem**
+
+Serwer nie ma prawidłowego uwierzytelnienia klienta.
+
+**403 — Authorization problem**
+
+Serwer zna tożsamość klienta, ale nie pozwala mu wykonać operacji.
+
+Przykład z aplikacji:
+- Użytkownik nie przesłał tokenu — `401`.
+- Użytkownik jest zalogowany, ale nie ma uprawnień administratora — `403`.
+
+**Warto pamiętać**, że rzeczywiste API czasem celowo zwraca `404` zamiast `403`, aby nie ujawniać istnienia chronionego zasobu.
+
+### 5.5 400 vs 422
+
+Przykład (Request):
+
+```HTTP
+POST /api/users HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+
+{
+  "email": "invalid-email",
+  "age": -5
+}
+```
+
+Serwer może poprawnie sparsować JSON, ale odrzucić dane podczas walidacji.
+
+W takim przypadku `422` może być odpowiednim statusem.
+
+Jeżeli natomiast JSON zawiera niepoprawną składnię, np. brak zamykającego nawiasu, odpowiednim statusem może być `400`.
+
+Nie jest to jednak sztywna reguła dla każdego API. Ostateczne zachowanie zależy od kontraktu i implementacji.
+
+### 5.6. Najważniejsze kody 5xx
+
+| Status |	Znaczenie	Przykład |
+| `500 Internal Server Error` |	Nieoczekiwany błąd serwera |	Unhandled exception |
+| `502 Bad Gateway`	| Nieprawidłowa odpowiedź upstream	| Problem z usługą zależną |
+| `503 Service Unavailable` |	Serwer tymczasowo niedostępny |	Przeciążenie lub maintenance |
+| `504 Gateway Timeout`	| Timeout upstream | Zależna usługa nie odpowiedziała na czas |
+
+W systemach rozproszonych szczególnie ważne są `502`, `503` i `504`.
+
+Przykładowo:
+
+```text
+Python Client
+     |
+     v
+API Gateway
+     |
+     v
+Internal Service
+```
+
+Jeżeli Internal Service nie odpowiada na czas, API Gateway może zwrócić `504 Gateway Timeout`.
+
+Nie oznacza to automatycznie, że sam gateway ma problem.
+
+### 5.7. Status code a rzeczywisty wynik operacji
+
+Status code nie jest pełnym opisem wyniku biznesowego operacji.
+
+Przykład:
+```HTTP
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "payment_status": "declined",
+  "reason": "insufficient_funds"
+}
+```
+
+Na poziomie HTTP request został poprawnie obsłużony.
+
+Na poziomie biznesowym płatność została odrzucona.
+
+To dwa różne poziomy informacji:
+- HTTP status — wynik obsługi komunikatu HTTP.
+- Response body — dodatkowe informacje, w tym wynik operacji biznesowej.
+
+Dlatego podczas integracji z API należy analizować zarówno status code, jak i response body.
+
+## 6. Headers, Parameters & Payloads
+
+### 6.1. Trzy sposoby przekazywania danych
+
+HTTP request może przekazywać informacje na kilka sposobów:
+
+| Mechanizm |	Gdzie znajdują się dane? |	Typowe zastosowanie |
+|-|-|-|
+| Path parameters |	URL path |	Identyfikacja zasobu |
+| Query parameters |	URL query string |	Filtrowanie, sortowanie, paginacja |
+| Headers	| Request headers |	Metadata, authentication, content negotiation |
+| Body / Payload |	Message body |	Dane do utworzenia lub modyfikacji |
+
+Przyjrzyjmy się każdemu z nich.
+
+### 6.2. Path parameters
+
+Path parameter identyfikuje konkretny zasób lub jego część.
+
+```HTTP
+GET /api/users/42 HTTP/1.1
+Host: api.example.com
+Accept: application/json
+```
+
+Tutaj:
+```
+/api/users/42
+           ^^
+           ID
+```
+
+`42` jest identyfikatorem użytkownika.
+
+W Rails route może wyglądać tak:
+```Ruby
+resources :users, only: [:show]
+```
+
+A controller:
+```Ruby
+def show
+  @user = User.find(params[:id])
+end
+```
+
+Rails udostępnia wartość `42` przez `params[:id]`.
+
+Warto zauważyć, że path parameters są częścią URL, a nie osobnym elementem składni HTTP.
+
+### 6.3. Query parameters
+
+Query parameters przekazują dodatkowe kryteria dotyczące requestu.
+
+Przykład:
+
+```HTTP
+GET /api/users?active=true&role=admin&page=2 HTTP/1.1
+Host: api.example.com
+Accept: application/json
+```
+
+Struktura URL:
+
+```text
+/api/users?active=true&role=admin&page=2
+           |                           |
+           +------ query string -------+
+```
+
+Poszczególne parametry:
+
+| Parameter |	Value |
+| `active` |	`true` |
+| `role` |	`admin` |
+| `page` |	`2` |
+
+Typowe zastosowania:
+- Filtering
+- Sorting
+- Pagination
+- Searching
+
+Przykładowy endpoint:
+```text
+GET /api/transactions?status=completed&sort=created_at&page=3
+```
+
+Można go interpretować jako:
+
+Pobierz transakcje o statusie `completed`, posortuj według `created_at` i zwróć trzecią stronę wyników.
+
+**Ważne:** query parameters są częścią URL. Nie są tym samym co headers ani request body.
+
+### 6.4. Headers
+
+Headers przekazują metadata dotyczące requestu i response'u.
+
+Przykład:
+
+```HTTP
+GET /api/users/42 HTTP/1.1
+Host: api.example.com
+Accept: application/json
+Authorization: Bearer abc123
+User-Agent: Python/3.13
+```
+
+Tutaj:
+- `Host` — host docelowy.
+- `Accept` — oczekiwany format odpowiedzi.
+- `Authorization` — credentials.
+- `User-Agent` — identyfikacja klienta.
+
+Headers nie służą standardowo do przekazywania głównego payloadu biznesowego.
+
+Oczywiście można przesyłać w nich różne dodatkowe informacje, ale warto zachować rozdział odpowiedzialności.
+
+### 6.5. Request body / Payload
+
+Body zawiera dane przesyłane do serwera.
+
+Przykład:
+
+```HTTP
+POST /api/users HTTP/1.1
+Host: api.example.com
+Content-Type: application/json
+Accept: application/json
+
+{
+  "username": "radek",
+  "email": "radek@example.com",
+  "active": true
+}
+```
+
+Body:
+
+```JSON
+{
+  "username": "radek",
+  "email": "radek@example.com",
+  "active": true
+}
+```
