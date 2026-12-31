@@ -1160,3 +1160,283 @@ Body:
   "active": true
 }
 ```
+
+Header:
+
+```HTTP
+Content-Type: application/json
+```
+
+informuje serwer o formacie przesłanych danych.
+
+To ważne, ponieważ body nie musi zawierać JSON.
+
+Może zawierać:
+- JSON,
+- XML,
+- zwykły tekst,
+- dane formularza,
+- dane binarne,
+- pliki.
+
+Format zależy od kontraktu API i odpowiedniego media type.
+
+### 6.6. URL encoding
+
+Query parameters mogą zawierać znaki specjalne, spacje i inne wartości wymagające kodowania.
+
+Przykład:
+```text
+/api/users?search=John Doe
+```
+
+Nie jest to poprawna reprezentacja URL w surowej postaci.
+
+Po odpowiednim kodowaniu:
+```text
+/api/users?search=John%20Doe
+```
+
+Przykładowe znaki:
+| Character |	Encoded |
+|-|-|
+| Space |	`%20` |
+| `@` |	`%40` |
+| `&` |	`%26` |
+| `+` |	`%2B` |
+
+Dlaczego to ważne?
+
+Załóżmy, że chcesz wyszukać:
+```text
+email = radek+test@example.com
+```
+
+Jeżeli `+` zostanie niepoprawnie zinterpretowany podczas parsowania query string, możesz otrzymać inną wartość niż zamierzona.
+
+Dlatego w praktyce należy korzystać z mechanizmów URL encoding udostępnianych przez biblioteki, zamiast ręcznie budować query string.
+
+### 6.7. Kompletny request
+
+Połączmy wszystko w jeden przykład.
+
+Załóżmy, że chcemy pobrać transakcje użytkownika `42`, które mają status `completed`, z drugiej strony wyników.
+
+```HTTP
+GET /api/users/42/transactions?status=completed&page=2 HTTP/1.1
+Host: api.example.com
+Accept: application/json
+Authorization: Bearer abc123
+User-Agent: Python/3.13
+```
+
+Rozkład:
+| Element |	Wartość |	Odpowiedzialność |
+|-|-|-|
+| Method |	`GET`	| Pobranie danych |
+| Path |	`/api/users/42/transactions` |	Zasób i użytkownik |
+| Query |	`status=completed&page=2`	| Filtrowanie i paginacja |
+| Host |	`api.example.com`	| Host docelowy |
+| Accept |	`application/json` |	Preferowany format response |
+| Authorization |	Bearer token |	Uwierzytelnienie |
+
+Serwer może odpowiedzieć:
+
+```HTTP
+HTTP/1.1 200 OK
+Content-Type: application/json
+Cache-Control: no-store
+
+{
+  "page": 2,
+  "total_pages": 5,
+  "transactions": [
+    {
+      "id": 101,
+      "amount": 150.00,
+      "status": "completed"
+    },
+    {
+      "id": 102,
+      "amount": 250.00,
+      "status": "completed"
+    }
+  ]
+}
+```
+
+Zwróć uwagę, że dane wejściowe i wyjściowe mają różne miejsca w komunikacie:
+- Path i query określają, czego szukamy.
+- Headers opisują kontekst komunikacji.
+- Response body zawiera zwrócone dane.
+
+### 6.8.URL vs Body
+
+Można zapytać, dlaczego nie przekazywać wszystkich parametrów w body?
+
+Przykładowo zamiast:
+
+```HTTP
+GET /api/users?role=admin HTTP/1.1
+```
+
+użyć:
+
+```HTTP
+POST /api/users/search HTTP/1.1
+Content-Type: application/json
+
+{
+  "role": "admin"
+}
+```
+
+Oba podejścia mogą być użyteczne, ale mają różną semantykę.
+
+GET z query parameters jest naturalnym wyborem dla odczytu i filtrowania zasobów.
+
+POST z body może być przydatny, gdy:
+- kryteria wyszukiwania są bardzo rozbudowane,
+- struktura danych jest zagnieżdżona,
+- query string byłby niepraktyczny,
+- API definiuje osobny endpoint wyszukiwania.
+
+Nie należy jednak używać POST tylko dlatego, że łatwiej przesłać JSON.
+
+## 7. REST API Architecture
+
+### 6.1. Czym jest REST?
+
+REST (Representational State Transfer) to styl architektoniczny opisujący sposób projektowania systemów rozproszonych.
+
+Nie jest:
+- protokołem komunikacyjnym,
+- biblioteką,
+- frameworkiem,
+- formatem danych.
+REST wykorzystuje istniejące mechanizmy komunikacyjne, najczęściej HTTP.
+
+API zaprojektowane zgodnie z zasadami REST nazywamy RESTful API.
+
+### 6.2. Resources
+
+Centralnym pojęciem REST jest resource.
+
+Resource reprezentuje obiekt lub koncept dostępny przez API.
+
+Przykłady:
+```text
+/users
+/users/42
+/transactions
+/transactions/101
+/consultations/15
+```
+
+Możemy wyróżnić:
+| URI	| Resource |
+|-|-|
+| `/users` |	Collection of users |
+| `/users/42` |	Individual user |
+| `/transactions` |	Collection of transactions |
+| `/transactions/101` |	Individual transaction |
+
+Resource nie musi odpowiadać bezpośrednio tabeli w bazie danych.
+
+Może reprezentować:
+- obiekt domenowy,
+- agregat,
+- kolekcję,
+- wynik obliczenia,
+- koncept biznesowy.
+
+To ważne rozróżnienie. API nie musi ujawniać wewnętrznej struktury bazy danych.
+
+## 6.3. Resource vs Representation
+
+To jedno z najważniejszych pojęć REST.
+
+Resource to koncept identyfikowany przez URI.
+
+Representation to konkretna reprezentacja tego zasobu przesyłana między klientem i serwerem.
+
+Przykład:
+```HTTP
+GET /api/users/42 HTTP/1.1
+Host: api.example.com
+Accept: application/json
+```
+
+Response:
+```HTTP
+HTTP/1.1 200 OK
+Content-Type: application/json
+
+{
+  "id": 42,
+  "username": "radek",
+  "active": true
+}
+```
+
+Resource:
+```text
+/api/users/42
+```
+
+Representation:
+```JSON
+{
+  "id": 42,
+  "username": "radek",
+  "active": true
+}
+```
+
+Ten sam resource może mieć różne representations.
+
+Przykładowo:
+- JSON,
+- XML,
+- HTML.
+
+Resource pozostaje ten sam, ale sposób jego reprezentacji może się różnić.
+
+## 6.4. URI design
+
+RESTful API powinno identyfikować zasoby za pomocą URI.
+
+Przykładowy zestaw endpointów:
+
+| Method |	URI	| Operation |
+| GET |	`/users` |	Pobierz użytkowników |
+| GET |	`/users/42` |	Pobierz konkretnego użytkownika |
+| POST |	`/users` | Utwórz użytkownika |
+| PUT |	`/users/42`	| Zastąp reprezentację użytkownika |
+| PATCH |	`/users/42`	| Częściowo zmodyfikuj użytkownika |
+| DELETE |	`/users/42`	| Usuń użytkownika |
+
+Zwróć uwagę na konwencję:
+
+URI identyfikuje zasób, a HTTP method określa operację.
+
+Dlatego zazwyczaj preferujemy:
+```text
+POST /users
+```
+
+zamiast:
+POST /create-user
+```
+
+Podobnie:
+```text
+DELETE /users/42
+```
+
+zamiast:
+```text:
+GET /delete-user/42
+```
+
+Nie oznacza to, że każdy endpoint musi być rzeczownikiem. Istnieją operacje domenowe, które trudno modelować jako zwykłe CRUD resources. REST nie wymaga sztucznego dopasowywania wszystkiego do CRUD.
