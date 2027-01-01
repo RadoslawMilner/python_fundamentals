@@ -1305,7 +1305,7 @@ Nie należy jednak używać POST tylko dlatego, że łatwiej przesłać JSON.
 
 ## 7. REST API Architecture
 
-### 6.1. Czym jest REST?
+### 7.1. Czym jest REST?
 
 REST (Representational State Transfer) to styl architektoniczny opisujący sposób projektowania systemów rozproszonych.
 
@@ -1318,7 +1318,7 @@ REST wykorzystuje istniejące mechanizmy komunikacyjne, najczęściej HTTP.
 
 API zaprojektowane zgodnie z zasadami REST nazywamy RESTful API.
 
-### 6.2. Resources
+### 7.2. Resources
 
 Centralnym pojęciem REST jest resource.
 
@@ -1352,7 +1352,7 @@ Może reprezentować:
 
 To ważne rozróżnienie. API nie musi ujawniać wewnętrznej struktury bazy danych.
 
-## 6.3. Resource vs Representation
+## 7.3. Resource vs Representation
 
 To jedno z najważniejszych pojęć REST.
 
@@ -1402,7 +1402,7 @@ Przykładowo:
 
 Resource pozostaje ten sam, ale sposób jego reprezentacji może się różnić.
 
-## 6.4. URI design
+## 7.4. URI design
 
 RESTful API powinno identyfikować zasoby za pomocą URI.
 
@@ -1445,7 +1445,7 @@ GET /delete-user/42
 
 Nie oznacza to, że każdy endpoint musi być rzeczownikiem. Istnieją operacje domenowe, które trudno modelować jako zwykłe CRUD resources. REST nie wymaga sztucznego dopasowywania wszystkiego do CRUD.
 
-### 6.5. REST constraints
+### 7.5. REST constraints
 
 REST definiuje sześć głównych constraints.
 
@@ -1506,7 +1506,7 @@ Nie wszystkie API wykorzystujące JSON i HTTP są RESTful.
 
 Najważniejszy praktyczny wniosek: REST to nie tylko odpowiednie nazwanie endpointów. To zestaw zasad dotyczących architektury całego systemu.
 
-### 6.6. REST API a Rails
+### 7.6. REST API a Rails
 
 Wróćmy do znajomego obszaru.
 
@@ -1542,7 +1542,7 @@ Framework może wygenerować odpowiednie routes, ale to implementacja musi przes
 
 Podobnie API może używać JSON, HTTP i standardowych metod, a mimo to nie spełniać wszystkich REST constraints.
 
-## 6.7. REST vs RPC
+## 7.7. REST vs RPC
 
 Warto poznać jeszcze jeden styl projektowania API.
 
@@ -1569,7 +1569,7 @@ Nie należy traktować RPC jako błędnej architektury. Niektóre operacje bizne
 
 Przykładowo refund payment nie zawsze jest zwykłą aktualizacją pola status.
 
-## 6.8. Najważniejsze wnioski
+## 7.8. Najważniejsze wnioski
 
 1. REST jest stylem architektonicznym, nie protokołem.
 2. Resource jest identyfikowany przez URI.
