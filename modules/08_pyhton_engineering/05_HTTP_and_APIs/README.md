@@ -1314,6 +1314,7 @@ Nie jest:
 - biblioteką,
 - frameworkiem,
 - formatem danych.
+
 REST wykorzystuje istniejące mechanizmy komunikacyjne, najczęściej HTTP.
 
 API zaprojektowane zgodnie z zasadami REST nazywamy RESTful API.
@@ -1352,7 +1353,7 @@ Może reprezentować:
 
 To ważne rozróżnienie. API nie musi ujawniać wewnętrznej struktury bazy danych.
 
-## 7.3. Resource vs Representation
+### 7.3. Resource vs Representation
 
 To jedno z najważniejszych pojęć REST.
 
@@ -1402,7 +1403,7 @@ Przykładowo:
 
 Resource pozostaje ten sam, ale sposób jego reprezentacji może się różnić.
 
-## 7.4. URI design
+### 7.4. URI design
 
 RESTful API powinno identyfikować zasoby za pomocą URI.
 
@@ -1542,7 +1543,7 @@ Framework może wygenerować odpowiednie routes, ale to implementacja musi przes
 
 Podobnie API może używać JSON, HTTP i standardowych metod, a mimo to nie spełniać wszystkich REST constraints.
 
-## 7.7. REST vs RPC
+### 7.7. REST vs RPC
 
 Warto poznać jeszcze jeden styl projektowania API.
 
@@ -1569,7 +1570,7 @@ Nie należy traktować RPC jako błędnej architektury. Niektóre operacje bizne
 
 Przykładowo refund payment nie zawsze jest zwykłą aktualizacją pola status.
 
-## 7.8. Najważniejsze wnioski
+### 7.8. Najważniejsze wnioski
 
 1. REST jest stylem architektonicznym, nie protokołem.
 2. Resource jest identyfikowany przez URI.
@@ -1578,3 +1579,279 @@ Przykładowo refund payment nie zawsze jest zwykłą aktualizacją pola status.
 5. REST definiuje sześć constraints.
 6. Rails resources wspiera konwencje REST, ale nie gwarantuje poprawnej architektury.
 7. REST i RPC mogą współistnieć w jednym API.
+
+## 8. Python HTTP Clients
+
+Przechodzimy od teorii HTTP do praktycznej komunikacji z API przy użyciu Pythona.
+
+Zaczniemy od `urllib`, czyli modułu dostępnego w Python Standard Library. Dopiero później przejdziemy do `requests` i `httpx`.
+
+## 8.1. HTTP client — odpowiedzialność
+
+HTTP client jest komponentem, który umożliwia aplikacji komunikację z serwerem HTTP.
+
+Typowy przepływ:
+
+```text
+Python application
+(Business logic)
+      |
+      |
+      ▼
+HTTP client
+(Request construction and network communication)
+      |
+      |
+      ▼
+HTTP API
+(Server-side processing)
+      |
+      |
+      ▼
+HTTP response
+(Status, headers, body)
+```
+
+HTTP client zazwyczaj odpowiada za:
+1. Konstruowanie requestu.
+2. Ustawienie HTTP method, headers i parametrów.
+3. Serializację payloadu, jeśli jest wymagany.
+4. Wysłanie requestu.
+5. Odbiór response.
+6. Udostępnienie status code, headers i body aplikacji.
+
+Nie oznacza to, że biblioteka automatycznie rozwiązuje wszystkie problemy. Timeouty, retry, walidacja danych i obsługa błędów nadal wymagają świadomych decyzji.
+
+### 8.2. `urllib` — Python Standard Library
+
+`urllib` to pakiet zawierający kilka modułów związanych z obsługą URL i komunikacją HTTP.
+
+Najważniejsze dla nas:
+
+| Module | Responsibility
+|-|-|
+| `urllib.request` |	Wysyłanie HTTP requests
+| `urllib.parse` | Parsowanie i konstruowanie URL
+| `urllib.error` | Obsługa błędów HTTP i URL
+| `urllib.response`	| Typy związane z HTTP responses
+
+Na początek interesuje nas `urllib.request`.
+
+### 8.3. Pierwszy HTTP request
+
+Przykład pobrania danych z publicznego API:
+
+```python
+from urllib.request import urlopen
+
+url = "https://jsonplaceholder.typicode.com/users/1"
+
+with urlopen(url) as response:
+    body = response.read()
+
+print(body)
+```
+
+Importujemy funkcję `urlopen`, która otwiera URL i zwraca obiekt odpowiedzi.
+
+**Request**
+```python
+response = urlopen(url)
+```
+
+W uproszczeniu wykonujemy HTTP GET.
+
+Nie przekazaliśmy jawnie metody, więc `urlopen` używa GET dla zwykłego URL HTTP/HTTPS.
+
+**Context manager**
+```python
+with urlopen(url) as response:
+```
+
+To ważny element.
+
+Response jest obiektem zarządzającym zasobem. Context manager zapewnia jego prawidłowe zamknięcie po zakończeniu bloku with, również w przypadku wyjątku.
+
+**Reading response body**
+```python
+body = response.read()
+```
+
+Metoda `read()` odczytuje zawartość response body.
+
+I tutaj pojawia się istotny szczegół: <span style="background-color: #3b82f6; border-radius: 6px;">bytes</span>
+
+`response.read()` zwraca `bytes`, a nie `str`.
+
+Dlaczego?
+
+HTTP przesyła zawartość jako dane bajtowe. Interpretacja tych danych jako tekstu zależy od encodingu.
+
+### 8.4. Bytes → String → Python object
+
+To naturalne połączenie z poprzednim modułem dotyczącym JSON serialization.
+
+Odpowiedź JSON przechodzi następujący proces:
+
+```text
+HTTP response body
+(bytes)
+  |
+  |
+  ▼
+UTF-8 decoding
+(str)
+  |
+  |
+  ▼
+JSON deserialization
+(dict / list / str / int / ...)
+
+Przykładowa implementacja:
+
+```python
+import json
+from urllib.request import urlopen
+
+url = "https://jsonplaceholder.typicode.com/users/1"
+
+with urlopen(url) as response:
+    body = response.read()
+
+    text = body.decode("utf-8")
+    data = json.loads(text)
+
+print(data)
+```
+
+### 6.5. Co jeszcze udostępnia response?
+
+Obiekt zwrócony przez `urlopen()` zawiera więcej informacji niż samo body.
+
+Przykładowo:
+
+```python
+with urlopen(url) as response:
+    print(response.status)
+    print(response.headers)
+    print(response.url)
+    print(response.read())
+```
+
+| Attribute / Method |	Znaczenie |
+|-|-|
+| `response.status`	| HTTP status code |
+| `response.headers` |Response headers |
+| `response.url`	| Final URL |
+| `response.read()`	| Odczyt body |
+
+To bezpośrednio odpowiada strukturze HTTP response, którą poznaliśmy wcześniej.
+
+### 6.6. Ważna uwaga: HTTP errors
+
+`urllib.request.urlopen()` ma specyficzne zachowanie.
+
+Dla odpowiedzi HTTP z kodami błędów, np. `404` lub `500`, może zgłosić `HTTPError`, zamiast po prostu zwrócić response z odpowiednim statusem.
+
+`HTTPError` jest jednocześnie wyjątkiem i obiektem podobnym do response.
+
+To zagadnienie rozłożymy dokładniej w części poświęconej error handling.
+
+Na tym etapie wystarczy zapamiętać, że:
+- HTTP response nie zawsze oznacza sukces.
+- Problemy sieciowe i błędy HTTP to różne kategorie.
+- `urllib` wykorzystuje exceptions do sygnalizowania części tych problemów.
+
+## 9. Constructing HTTP Requests
+
+Dotychczas korzystaliśmy z `urlopen(url)`, które automatycznie wykonywało GET z domyślnymi ustawieniami.
+
+Teraz poznamy `urllib.request.Request`.
+
+Pozwala ono jawnie skonstruować HTTP request przed jego wysłaniem.
+
+### 9.1. Request object
+
+```python
+from urllib.request import Request, urlopen
+
+url = "https://jsonplaceholder.typicode.com/users/1"
+
+request = Request(
+    url,
+    headers={
+        "Accept": "application/json",
+        "User-Agent": "Python HTTP Client"
+    },
+    method="GET"
+)
+
+with urlopen(request) as response:
+    body = response.read()
+```
+
+Zwróć uwagę na podział odpowiedzialności:
+
+| Element |	Responsibility |
+|-|-|
+| `Request()` |	Konstruuje HTTP request |
+| `headers`	| Definiuje request headers |
+| `method` | Określa HTTP method |
+| `urlopen(request)` |	Wysyła request |
+| `response.read()` | Odczytuje response body |
+
+To ważne: skonstruowanie requestu i jego wysłanie są dwoma osobnymi etapami.
+
+### 9.2. HTTPError
+
+Teraz drugi element.
+
+Załóżmy, że API zwraca:
+
+```HTTP
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+
+{
+  "error": "User not found"
+}
+```
+
+`urlopen()` może zgłosić `HTTPError`.
+
+```python
+from urllib.error import HTTPError
+from urllib.request import urlopen
+
+try:
+    with urlopen("https://jsonplaceholder.typicode.com/users/999999") as response:
+        body = response.read()
+
+except HTTPError as error:
+    print(error.code)
+    print(error.reason)
+    print(error.read())
+```
+
+HTTPError jest szczególnym przypadkiem wyjątku, który jednocześnie udostępnia informacje o HTTP response.
+
+Możesz odczytać:
+- `error.code` — status code,
+- `error.reason` — reason phrase,
+- `error.headers` — response headers,
+- `error.read()` — response body.
+
+Warto zauważyć, że body błędnej odpowiedzi również może zawierać użyteczne informacje, np. JSON z opisem błędu.
+
+### 9.3. HTTPError vs URLError
+
+Nie każdy problem podczas komunikacji z API jest odpowiedzią HTTP z błędnym statusem.
+
+| Exception |	Sytuacja |
+|-|-|
+| `HTTPError` |	Serwer zwrócił HTTP error response, np. 404 |
+| `URLError` |	Problem z dostępem do URL, np. błąd połączenia lub DNS |
+| `TimeoutError` |	Operacja przekroczyła limit czasu |
+| `JSONDecodeError` |	Body nie zawiera poprawnego JSON |
+
+Uwaga: `HTTPError` dziedziczy po `URLError`, dlatego kolejność obsługi wyjątków ma znaczenie.
