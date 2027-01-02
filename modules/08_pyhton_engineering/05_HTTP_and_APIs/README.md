@@ -2155,3 +2155,128 @@ Application - Nadal Twoja odpowiedzialność:
 validator.validate(data)
 ```
 
+## 11. Response Processing & Validation
+
+Dotychczas zbudowaliśmy przepływ:
+
+```text
+HTTP request
+    ↓
+HTTP response
+    ↓
+JSON deserialization
+    ↓
+Manual validation
+    ↓
+Data processing
+```
+
+Teraz rozszerzymy go o ważne rozróżnienie: parsing, schema validation i business validation to trzy różne operacje.
+
+### 11.1. Parsing — czy potrafimy odczytać dane?
+
+Przykład:
+```python
+data = response.json()
+```
+
+Ta operacja próbuje zinterpretować body jako JSON i utworzyć odpowiadający mu obiekt Pythona.
+
+Możliwe rezultaty:
+
+| Response body |	Rezultat |
+|-|-|
+| `"{""id"": 1}"`	| `dict` |
+| `[1, 2, 3]`	| `list` |
+| `"""hello"""`	| `str` |
+| `42`	| `int` |
+| `null`	| `None` |
+| Invalid JSON	| JSON decoding exception |
+
+### 11.2. Schema validation — czy dane spełniają kontrakt?
+
+Schema definiuje oczekiwaną strukturę danych.
+
+Przykładowy kontrakt:
+
+```python
+USER_SCHEMA = {
+    "type": "object",
+    "required": ["id", "name", "email"],
+    "properties": {
+        "id": {"type": "integer"},
+        "name": {"type": "string"},
+        "email": {"type": "string"}
+    }
+}
+```
+
+Walidacja przez jsonschema:
+
+```python
+from jsonschema import validate
+
+validate(instance=data, schema=USER_SCHEMA)
+```
+
+Biblioteka sprawdza m.in.:
+- czy wymagane pola istnieją,
+- czy pola mają odpowiednie typy,
+- czy struktura jest zgodna ze schematem.
+
+Możesz również definiować nested objects, arrays, ograniczenia wartości i wiele innych reguł.
+
+**Istotne:** `validate()` zgłasza `ValidationError`, jeśli dane nie spełniają schematu.
+
+### 11.3. Business validation — czy dane mają sens biznesowy?
+Schema nie musi obejmować wszystkich reguł aplikacji.
+
+Załóżmy, że otrzymujesz:
+
+```JSON
+{
+  "id": 15,
+  "name": "John",
+  "email": "john@example.com",
+  "balance": -500
+}
+```
+
+Schema może zaakceptować tę strukturę.
+
+Jednak aplikacja bankowa prawdopodobnie nie zaakceptuje ujemnego salda w określonym kontekście biznesowym.
+
+Przykładowa reguła:
+
+```python
+if data["balance"] < 0:
+    raise ValueError("Balance cannot be negative")
+```
+
+To business validation.
+
+Nie jest to już kontrola formatu ani struktury. To kontrola znaczenia danych w kontekście aplikacji.
+
+### 11.4. Cały proces
+
+```
+1.  HTTP Response
+    Status, headers, body
+        |
+        ▼
+2.  JSON Parsing
+    Czy body jest poprawnym JSON?
+        |
+        ▼
+3.  Schema Validation
+    Czy struktura odpowiada kontraktowi?
+        |
+        ▼
+4.  Business Validation
+    Czy dane spełniają reguły aplikacji?
+        |
+        ▼
+5.  Application Processing
+```
+
+Każdy etap odpowiada na inne pytanie. Nie należy traktować ich jako zamienników.
