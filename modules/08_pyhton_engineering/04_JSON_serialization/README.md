@@ -916,3 +916,20 @@ Obiekt ValidationError udostępnia informacje. Przykładowe właściwości:
 | `instance` |	Wartość, która nie przeszła walidacji |
 | `path` |	Ścieżka do błędnej wartości w danych |
 | `schema_path` |	Ścieżka do ograniczenia w schemacie |
+
+### 11.3 Mozliwości biblioteki
+
+JSON Schema pozwala definiować znacznie więcej niż tylko typy i wymagane pola.
+
+| Keyword |	Zastosowanie |
+|-|-|
+| `minimum` |	Minimalna wartość, włącznie |
+| `exclusiveMinimum` |	Minimalna wartość, wyłącznie |
+| `maximum` |	Maksymalna wartość, włącznie |
+| `exclusiveMaximum` |	Maksymalna wartość, wyłącznie |
+| `minLength` |	Minimalna długość stringa |
+| `maxLength` |	Maksymalna długość stringa |
+| `minItems` |	Minimalna liczba elementów array |
+| `maxItems` |	Maksymalna liczba elementów array |
+| `enum` |	Dozwolony zbiór wartości |
+| `pattern` |	Walidacja stringa przez regex |
