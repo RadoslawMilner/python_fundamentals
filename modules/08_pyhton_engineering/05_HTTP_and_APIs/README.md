@@ -1855,3 +1855,303 @@ Nie każdy problem podczas komunikacji z API jest odpowiedzią HTTP z błędnym 
 | `JSONDecodeError` |	Body nie zawiera poprawnego JSON |
 
 Uwaga: `HTTPError` dziedziczy po `URLError`, dlatego kolejność obsługi wyjątków ma znaczenie.
+
+## 10. HTTP Client Comparison: `urllib` vs `requests`
+
+Teraz porównamy dwa podejścia do komunikacji HTTP.
+- `urllib` — Python Standard Library.
+- `requests` — zewnętrzna biblioteka oferująca bardziej ergonomic API.
+
+Najważniejszy cel: zrozumieć, co biblioteka upraszcza, a co nadal pozostaje odpowiedzialnością programisty.
+
+### 10.1. Request construction
+
+W `urllib` poznaliśmy:
+
+```python
+from urllib.request import Request, urlopen
+
+request = Request(
+    "https://api.example.com/users",
+    headers={"Accept": "application/json"},
+    method="GET"
+)
+
+with urlopen(request) as response:
+    body = response.read()
+```
+
+W `requests`:
+
+```python
+import requests
+
+response = requests.get(
+    "https://api.example.com/users",
+    headers={"Accept": "application/json"}
+)
+```
+
+Pamietaj o aktywacji środowiska:
+```Bash
+source path/to/venv/bin/activate
+python3 -m pip install requests
+```
+
+Zwróć uwagę na różnicę.
+
+| Operation	| `urllib` |	`requests` |
+|-|-|-|
+| Construct request |	`Request()`	| `requests.get()` |
+| Send request |	`urlopen()`	`requests.get()` |
+| Read body |	`response.read()`	| `response.content` |
+| Read status |	`response.status`	| `response.status_code` |
+| Read headers |	`response.headers` |	`response.headers` |
+
+W `requests` konstrukcja i wysłanie requestu są połączone w jednej operacji.
+
+Nie oznacza to, że biblioteka nie tworzy wewnętrznie obiektu reprezentującego request. Po prostu udostępnia wygodniejszy interfejs.
+
+### 10.2. Query parameters
+
+W poprzednim module poznaliśmy query parameters.
+
+W `urllib` możemy konstruować je przy użyciu `urllib.parse`:
+
+```python
+from urllib.parse import urlencode
+
+params = {
+    "status": "completed",
+    "page": 2
+}
+
+query_string = urlencode(params)
+
+url = f"https://api.example.com/transactions?{query_string}"
+```
+
+```text
+https://api.example.com/transactions?status=completed&page=2
+```
+
+W `requests`:
+```python
+import requests
+
+response = requests.get(
+    "https://api.example.com/transactions",
+    params={
+        "status": "completed",
+        "page": 2
+    }
+)
+```
+
+Biblioteka automatycznie konstruuje query string i zajmuje się odpowiednim kodowaniem parametrów.
+
+To dobry przykład abstrakcji, która eliminuje powtarzalną pracę.
+
+### 10.3. JSON serialization
+
+Załóżmy, że chcemy utworzyć użytkownika.
+
+W `urllib`:
+
+```python
+import json
+from urllib.request import Request, urlopen
+
+payload = {
+    "username": "radek",
+    "active": True
+}
+
+body = json.dumps(payload).encode("utf-8")
+
+request = Request(
+    "https://api.example.com/users",
+    data=body,
+    headers={
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+    },
+    method="POST"
+)
+
+with urlopen(request) as response:
+    result = json.loads(response.read())
+```
+
+Musimy samodzielnie:
+1. Zserializować Python object do JSON.
+2. Zakodować JSON jako bytes.
+3. Ustawić `Content-Type`.
+4. Przesłać payload.
+
+W `requests`:
+
+```python
+import requests
+
+payload = {
+    "username": "radek",
+    "active": True
+}
+
+response = requests.post(
+    "https://api.example.com/users",
+    json=payload
+)
+
+result = response.json()
+```
+
+Tutaj:
+- `json=payload` automatycznie wykonuje JSON serialization.
+- Biblioteka ustawia odpowiedni `Content-Type`.
+- `response.json()` wykonuje deserialization response body.
+To znacznie mniej kodu.
+
+Ale pamiętaj: `response.json()` może zgłosić wyjątek, jeżeli response body nie zawiera poprawnego JSON.
+
+Biblioteka nie eliminuje konieczności obsługi błędów.
+
+### 10.4. Response processing
+
+Porównajmy odczytywanie danych.
+
+| Operation	| urllib	| requests |
+|-|-|-|
+| Raw bytes | `response.read()`	| `response.content` |
+| Text | `response.read().decode(...)`	| `response.text` |
+| JSON | `json.loads(response.read())`	| `response.json()` |
+| Status | `response.status`	| `response.status_code` |
+| Headers	| `response.headers`	| `response.headers` |
+
+`requests` automatycznie ułatwia interpretację odpowiedzi jako tekstu lub JSON.
+
+Warto jednak pamiętać o różnicy:
+- response.content zwraca bytes.
+- response.text zwraca str.
+- response.json() zwraca Python object.
+
+Podobnie jak wcześniej, JSON root type determinuje typ wyniku.
+
+### 10.5. Error handling
+
+Tutaj pojawia się istotna różnica.
+
+W `urllib` odpowiedzi HTTP z błędnymi statusami są obsługiwane przez wyjątek `HTTPError`.
+
+W `requests`:
+```python
+response = requests.get(
+    "https://api.example.com/users/999"
+)
+
+print(response.status_code)
+```
+
+Odpowiedź `404` nie powoduje automatycznie wyjątku.
+
+Dostajesz normalny response object.
+
+Możesz jawnie zażądać zgłoszenia wyjątku:
+
+```python
+response.raise_for_status()
+```
+
+Jeżeli status oznacza HTTP error (`4xx` lub `5xx`), zostanie zgłoszony `requests.HTTPError`.
+
+Przykład:
+
+```python
+import requests
+
+try:
+    response = requests.get(
+        "https://api.example.com/users/999",
+        timeout=10
+    )
+
+    response.raise_for_status()
+
+    data = response.json()
+
+except requests.HTTPError as error:
+    print(f"HTTP error: {error}")
+
+except requests.ConnectionError as error:
+    print(f"Connection error: {error}")
+
+except requests.Timeout as error:
+    print(f"Timeout: {error}")
+
+except requests.JSONDecodeError as error:
+    print(f"Invalid JSON: {error}")
+```
+
+Zwróć uwagę na `timeout=10`.
+
+To również istotna różnica: `requests` nie powinno być używane bez świadomego określenia strategii timeoutów w kodzie produkcyjnym.
+
+### 10.6. Co biblioteka faktycznie ukrywa?
+
+Podsumujmy.
+
+| Mechanizm	| `urllib` | `requests` |
+|-|-|-|
+| HTTP communication |	Tak |	Tak |
+| URL encoding |	Jawnie przez `urllib.parse` |	Automatycznie dla `params` |
+| JSON serialization |	Jawnie	| `json=` |
+| JSON deserialization	| Jawnie |	`.json()` |
+| Response processing |	Bardziej manualny |	Bardziej ergonomiczny |
+| HTTP error handling |	`HTTPError`	| `raise_for_status()` |
+| Timeout |	Obsługiwany	| Obsługiwany |
+| External dependency |	Nie |	Tak |
+
+Ważne: `requests` nie jest kolejnym protokołem ani alternatywą dla HTTP.
+
+To biblioteka implementująca HTTP client, podobnie jak `urllib`, ale z innym poziomem abstrakcji.
+
+### 10.7. A gdzie znajduje się `httpx`?
+
+Jeszcze nie będziemy go implementować, ale warto znać jego miejsce.
+
+`HTTPX` to kolejna popularna biblioteka HTTP client dla Pythona.
+
+Oferuje:
+- API podobne do requests,
+- synchronous i asynchronous requests,
+- HTTP/1.1 i HTTP/2,
+- bardziej rozbudowane możliwości pracy z nowoczesnymi systemami asynchronicznymi.
+
+Warto zapamiętać:
+
+| Library |	Charakterystyka |
+|-|-|
+| `urllib` |	Standard Library, bardziej manualne API |
+| `requests` |	Ergonomiczne synchronous HTTP client |
+| `httpx` |	Sync + async, HTTP/1.1 i HTTP/2 |
+
+### 10.8. Podsumowanie
+
+`urllib` - Więcej jawnych operacji:
+```python
+body = response.read()
+text = body.decode("utf-8")
+data = json.loads(text)
+```
+
+`requests` - Wygodniejsza abstrakcja:
+```python
+data = response.json()
+```
+
+Application - Nadal Twoja odpowiedzialność:
+```python
+validator.validate(data)
+```
+
